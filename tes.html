@@ -1,0 +1,2371 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ujian Informatika SMAN 2</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <!-- <script src="https://cdn.tailwindcss.com"></script> -->
+  <link rel="stylesheet" href="tailwind.min.css">
+
+  <style>
+    body {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+    }
+    
+    .question-card {
+      transition: all 0.3s ease;
+    }
+    
+    .option-button {
+      transition: all 0.2s ease;
+    }
+    
+    .option-button:hover:not(:disabled) {
+      transform: translateX(5px);
+    }
+    
+    .selected-answer {
+      background-color: #818cf8;
+      color: white;
+      border-color: #4f46e5;
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.5s ease;
+    }
+    
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    
+    .security-warning {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: white;
+      padding: 16px;
+      text-align: center;
+      font-weight: bold;
+      z-index: 9999;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+      animation: slideDown 0.3s ease;
+    }
+    
+    @keyframes slideDown {
+      from { transform: translateY(-100%); }
+      to { transform: translateY(0); }
+    }
+    
+    .security-log {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(0,0,0,0.85);
+      color: white;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      max-width: 300px;
+      z-index: 9998;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+    
+    .warning-pulse {
+      animation: pulse 1s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="min-h-full bg-gradient-to-br from-blue-50 to-indigo-100">
+  <div id="app" class="min-h-full p-6"><!-- Login Screen -->
+   <div id="loginScreen" class="max-w-md mx-auto bg-white rounded-lg shadow-lg p-8 mt-12">
+    <h1 id="appTitle" class="text-3xl font-bold text-center mb-2 text-indigo-700">Ujian Informatika Kelas XII</h1>
+    <p id="schoolName" class="text-center text-gray-600 mb-6">SMAN 2 Kec. Kapur IX</p>
+    <div class="mb-4"><label for="studentName" class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap</label> <input type="text" id="studentName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent" placeholder="Masukkan nama lengkap">
+    </div>
+    <div class="mb-6"><label for="studentClass" class="block text-sm font-medium text-gray-700 mb-2">Kelas</label> <select id="studentClass" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"> <option value="XII F.2">XII F.2</option> </select>
+    </div><button id="submitBtn" class="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition">Submit</button>
+   </div><!-- Confirmation Screen -->
+   <div id="confirmationScreen" class="hidden max-w-4xl mx-auto">
+    <div class="bg-white rounded-lg shadow-lg p-8">
+     <h2 class="text-3xl font-bold text-center mb-6 text-indigo-700">Konfirmasi Data Peserta</h2>
+     <div class="mb-8 p-6 bg-indigo-50 rounded-lg border-2 border-indigo-200">
+      <div class="space-y-3">
+       <div class="flex"><span class="font-semibold w-48 text-gray-700">Nama Lengkap</span> <span class="text-gray-600">:</span> <span id="confirmName" class="ml-3 font-medium text-gray-900"></span>
+       </div>
+       <div class="flex"><span class="font-semibold w-48 text-gray-700">Kelas</span> <span class="text-gray-600">:</span> <span id="confirmClass" class="ml-3 font-medium text-gray-900"></span>
+       </div>
+       <div class="flex"><span class="font-semibold w-48 text-gray-700">Mata Pelajaran</span> <span class="text-gray-600">:</span> <span class="ml-3 font-medium text-gray-900">Informatika</span>
+       </div>
+       <div class="flex"><span class="font-semibold w-48 text-gray-700">Semester</span> <span class="text-gray-600">:</span> <span class="ml-3 font-medium text-gray-900">1 (Satu)</span>
+       </div>
+       <div class="flex"><span class="font-semibold w-48 text-gray-700">Tahun Ajaran</span> <span class="text-gray-600">:</span> <span class="ml-3 font-medium text-gray-900">2025/2026</span>
+       </div>
+      </div>
+     </div>
+     <div class="mb-8 p-6 bg-yellow-50 rounded-lg border-2 border-yellow-300">
+      <h3 class="text-2xl font-bold mb-4 text-yellow-800">📋 Petunjuk Tes</h3>
+      <ol class="space-y-3 text-gray-700">
+       <li class="flex"><span class="font-bold mr-2 text-yellow-700">1.</span>
+        <div><span class="font-semibold">Tes terdiri dari 4 Subtes yaitu:</span>
+         <ul class="ml-6 mt-1 list-disc">
+          <li>Subtes TP 1.1 : 14 Soal</li>
+          <li>Subtes TP 1.2 : 26 Soal</li>
+          <li>Subtes TP 1.3 : 20 Soal</li>
+          <li>Subtes TP 2.1 : 20 Soal</li>
+         </ul>
+        </div></li>
+       <li class="flex"><span class="font-bold mr-2 text-yellow-700">2.</span> <span>Diperbolehkan melihat Catatan atau Buku</span></li>
+       <li class="flex"><span class="font-bold mr-2 text-yellow-700">3.</span> <span>Dilarang menggunakan handphone</span></li>
+       <li class="flex"><span class="font-bold mr-2 text-yellow-700">4.</span> <span>Kamu harus mencapai <strong class="text-red-600">skor minimal: 82</strong> untuk berpindah ke Subtes Berikutnya</span></li>
+       <li class="flex"><span class="font-bold mr-2 text-yellow-700">5.</span> <span>Setelah menjawab soal, akan muncul Pembahasan selama 5 Detik, <strong class="text-blue-600">PERHATIKAN BAIK-BAIK PEMBAHASAN TERSEBUT</strong> karena akan berguna jika kamu harus mengulang tes dari awal</span></li>
+       <li class="flex"><span class="font-bold mr-2 text-yellow-700">6.</span> <span>Setelah melihat rangkuman hasil tes, jangan lupa klik tombol download untuk menyimpan hasil tes ke komputer yang kamu gunakan</span></li>
+       <li class="flex"><span class="font-bold mr-2 text-yellow-700">7.</span> <span class="font-bold text-green-600">SELAMAT MENGERJAKAN TES!</span></li>
+      </ol>
+     </div>
+     <div class="flex gap-4 justify-center"><button id="backToLoginBtn" class="px-8 py-3 bg-gray-500 text-white rounded-lg font-semibold hover:bg-gray-600 transition"> ← Kembali </button> <button id="startExamBtn" class="px-8 py-3 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition"> Mulai Ujian → </button>
+     </div>
+    </div>
+   </div><!-- Exam Screen -->
+   <div id="examScreen" class="hidden max-w-4xl mx-auto">
+    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+     <div class="flex justify-between items-center mb-4">
+      <div>
+       <h2 id="studentInfo" class="text-xl font-bold text-gray-800"></h2>
+       <p id="subtestTitle" class="text-gray-600"></p>
+      </div>
+      <div class="text-right">
+       <p class="text-sm text-gray-600">Soal</p>
+       <p id="questionProgress" class="text-3xl font-bold text-indigo-600">1/30</p>
+      </div>
+     </div>
+     <div class="w-full bg-gray-200 rounded-full h-2">
+      <div id="progressBar" class="bg-indigo-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+     </div>
+    </div>
+    <div id="questionsContainer" class="fade-in"></div>
+    <div id="actionButtons" class="mt-6 flex gap-4 justify-center"></div>
+   </div><!-- Results Screen -->
+   <div id="resultsScreen" class="hidden max-w-4xl mx-auto">
+    <div class="bg-white rounded-lg shadow-lg p-8">
+     <h2 class="text-3xl font-bold text-center text-indigo-700 mb-6">🎉 Selamat! Ujian Selesai</h2>
+     <div id="resultsContainer" class="space-y-4"></div>
+    </div>
+   </div><!-- All Answers Screen -->
+   <div id="answersScreen" class="hidden max-w-4xl mx-auto">
+    <div class="bg-white rounded-lg shadow-lg p-8">
+     <div class="flex justify-between items-center mb-6">
+      <h2 class="text-3xl font-bold text-indigo-700">📝 Review Jawaban</h2><button id="backToResultsBtn" class="px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition"> ← Kembali </button>
+     </div>
+     <div id="answersContainer" class="space-y-6"></div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      app_title: "Tes Informatika Kelas XII",
+      school_name: "SMAN 2 Kec. Kapur IX",
+      subject_name: "Informatika",
+      passing_score_text: "Skor minimal untuk lanjut: 82",
+      primary_color: "#4f46e5",
+      surface_color: "#ffffff",
+      text_color: "#1f2937",
+      button_color: "#4f46e5",
+      accent_color: "#10b981",
+      font_family: "system-ui",
+      font_size: 16
+    };
+
+    const subtests = [
+      {
+        id: 1,
+        name: "Subtes TP 1.1",
+        questions: [
+          {
+            question: "Sebuah tim peneliti ingin menganalisis tren belanja konsumen selama 5 tahun terakhir. Mereka memutuskan untuk membeli laporan pasar dari lembaga survei independen dan menggunakan data penjualan internal perusahaan. Keputusan ini menunjukkan tim tersebut akan menggunakan kombinasi...",
+            options: [
+              "Data internal dan Data primer",
+              "Data terbuka dan Data internal",
+              "Data eksternal dan Data publik",
+              "Data primer dan Data terbuka",
+              "Data internal dan Data sekunder"
+            ],
+            correctAnswer: 4,
+            explanation: "Data Internal: Data penjualan perusahaan (dihasilkan sendiri). Data Sekunder: Laporan yang dibeli dari pihak ketiga (sudah dikumpulkan sebelumnya)."
+          },
+          {
+            question: "Manajer sebuah startup memutuskan untuk mengumpulkan data primer dengan menyelenggarakan survei mendalam selama 3 bulan, meskipun tersedia banyak data sekunder. Keputusan ini dianggap tepat karena...",
+            options: [
+              "Data primer lebih murah dan lebih cepat diperoleh.",
+              "Data primer memiliki risiko bias yang lebih tinggi.",
+              "Data primer menjamin relevansi dan spesifisitas yang 100% sesuai dengan kebutuhan riset unik startup.",
+              "Data sekunder selalu membutuhkan biaya yang lebih besar daripada data primer.",
+              "Data primer membutuhkan proses pengumpulan yang rumit dan panjang."
+            ],
+            correctAnswer: 2,
+            explanation: "Data primer dikumpulkan spesifik untuk tujuan riset saat ini. Ini memastikan data sangat relevan, meskipun prosesnya lebih lambat dan mahal."
+          },
+          {
+            question: "Sebuah aplikasi kesehatan melacak pola tidur dan detak jantung penggunanya. Agar aplikasi ini etis dan sesuai dengan UU PDP, tindakan paling krusial yang harus dilakukan perusahaan adalah...",
+            options: [
+              "Hanya menggunakan data yang sudah berumur 5 tahun.",
+              "Menghapus semua data kecuali nama pengguna.",
+              "Meminta persetujuan eksplisit (opt-in) dari pengguna untuk setiap jenis data sensitif yang akan dikumpulkan dan diproses.",
+              "Mengubah semua data menjadi data publik.",
+              "Melakukan normalisasi data sebelum disimpan."
+            ],
+            correctAnswer: 2,
+            explanation: "Data kesehatan adalah Data Pribadi Spesifik/Sensitif. UU PDP mewajibkan persetujuan eksplisit (opt-in) dari pemilik data sebelum data tersebut diproses atau dikumpulkan."
+          },
+          {
+            question: "Seorang siswa menemukan dua sumber data tentang efektivitas vaksin: (1) Jurnal ilmiah yang direview sejawat oleh 10 ilmuwan, dan (2) Sebuah artikel di blog pribadi oleh seorang influencer. Berdasarkan kriteria Who (5W+1H), sumber manakah yang memiliki kredibilitas tertinggi dan mengapa?",
+            options: [
+              "Artikel influencer, karena lebih mudah diakses oleh publik.",
+              "Keduanya sama, karena keduanya telah dipublikasikan secara daring.",
+              "Jurnal ilmiah, karena proses peer-review memastikan kualifikasi dan validitas penulis dan metode penelitian.",
+              "Blog pribadi, karena berisi pandangan yang lebih terbuka.",
+              "Jurnal ilmiah karena ditulis oleh penulis yang memiliki gelar akademik."
+            ],
+            correctAnswer: 2,
+            explanation: "Kriteria Who berfokus pada otoritas penulis. Proses peer-review oleh ilmuwan lain memberikan validasi tinggi terhadap kualifikasi penulis, metodologi, dan temuan."
+          },
+          {
+            question: "Kamu sedang menganalisis tren teknologi AI untuk tahun 2026. Kamu menemukan laporan dari tahun 2015 yang sangat detail. Meskipun laporan tersebut kredibel, penggunaan data ini melanggar kriteria When karena...",
+            options: [
+              "Laporan tersebut mungkin mengandung data primer.",
+              "Lokasi publikasi laporan tidak relevan.",
+              "Penulis laporan tidak dicantumkan.",
+              "Data tersebut usang (kadaluwarsa) dan tidak lagi relevan dengan perkembangan teknologi yang sangat cepat.",
+              "Laporan 2015 memiliki bias yang tinggi."
+            ],
+            correctAnswer: 3,
+            explanation: "Kriteria When menilai aktualitas. Dalam bidang teknologi yang bergerak cepat, data dari 11 tahun lalu (2015 vs 2026) dianggap usang (outdated) dan tidak lagi valid untuk memprediksi tren masa depan."
+          },
+          {
+            question: "Sebuah bank melatih model AI untuk menyetujui pinjaman. Data pelatihan hanya mencakup aplikasi pinjaman dari 5 wilayah metropolitan. konsekuensi etis dan sistemik yang paling serius adalah...",
+            options: [
+              "Model akan memproses aplikasi pinjaman lebih cepat.",
+              "Model akan membutuhkan lebih banyak resource komputasi.",
+              "Model mungkin memberikan hasil yang kurang akurat untuk wilayah pedesaan karena datanya tidak terwakili.",
+              "Model akan selalu membutuhkan data primer baru.",
+              "Model akan memberikan rekomendasi yang tidak adil terhadap kelompok yang kurang terwakili."
+            ],
+            correctAnswer: 4,
+            explanation: "Keterwakilan data yang tidak merata (hanya metropolitan) menyebabkan bias data. Model AI akan belajar pola yang diskriminatif dan memberikan hasil yang tidak adil (unfair) bagi pelamar dari wilayah pedesaan atau kelompok minoritas lainnya."
+          },
+          {
+            question: "Seorang data scientist menggunakan data GPS pelanggan tanpa menyembunyikan identitas mereka (anonimitas) untuk dijual kepada pihak ketiga. Pelanggaran etika utama yang dilakukan adalah terkait dengan aspek...",
+            options: [
+              "Akurasi dan Legalitas",
+              "Kredibilitas dan Bias Data",
+              "Privasi, Persetujuan, dan Legalitas (UU PDP)",
+              "Outlier dan Normalisasi",
+              "Pengguna tidak diberi informasi yang jelas tentang bagaimana data digunakan."
+            ],
+            correctAnswer: 2,
+            explanation: "Menjual data teridentifikasi tanpa persetujuan eksplisit melanggar hak privasi pengguna dan merupakan pelanggaran serius terhadap aspek legalitas (UU PDP)."
+          },
+          {
+            question: "Sebuah lembaga riset yang didanai oleh industri minuman manis memublikasikan data bahwa konsumsi gula tidak memiliki dampak negatif signifikan pada kesehatan. Sebagai analis yang skeptis, Kamu harus memfokuskan evaluasi pada kriteria Why untuk...",
+            options: [
+              "Menghitung rata-rata data yang disajikan.",
+              "Memeriksa apakah data tersebut primer atau sekunder.",
+              "Mengetahui tanggal data diterbitkan.",
+              "Mengevaluasi potensi konflik kepentingan dan motivasi tersembunyi di balik temuan riset tersebut.",
+              "Memastikan semua data telah dinormalisasi."
+            ],
+            correctAnswer: 3,
+            explanation: "Kriteria Why bertujuan menilai tujuan dan motivasi sumber. Pendanaan dari industri minuman manis menciptakan potensi konflik kepentingan yang dapat membiaskan temuan riset."
+          },
+          {
+            question: "Perbedaan fungsional utama antara data internal dan data eksternal sebuah perusahaan adalah...",
+            options: [
+              "Data internal selalu lebih akurat daripada data eksternal.",
+              "Data eksternal selalu membutuhkan data cleaning.",
+              "Data eksternal seringkali membutuhkan verifikasi tambahan sebelum digunakan.",
+              "Data internal umumnya merefleksikan kinerja dan operasional yang dapat dikontrol oleh perusahaan, sedangkan data eksternal merefleksikan pasar dan lingkungan.",
+              "Data internal selalu lebih mahal untuk dikumpulkan."
+            ],
+            correctAnswer: 3,
+            explanation: "Data Internal merefleksikan apa yang terjadi di dalam perusahaan. Data Eksternal merefleksikan apa yang terjadi di luar perusahaan (pasar, kompetitor, tren ekonomi)."
+          },
+          {
+            question: "Seorang aktivis lingkungan ingin menganalisis tingkat polusi udara di kota-kota besar Indonesia untuk membuat rekomendasi kebijakan. Sumber data yang paling tepat dan mudah diakses untuk memulai analisis ini adalah...",
+            options: [
+              "Melakukan survei langsung (Data Primer)",
+              "Laporan keuangan perusahaan energi (Data Internal)",
+              "Situs web data.go.id atau portal Data Terbuka pemerintah (Data Publik/Sekunder)",
+              "Data dari blog pribadi seorang ahli lingkungan",
+              "Data dari laporan laba-rugi"
+            ],
+            correctAnswer: 2,
+            explanation: "Untuk data berskala nasional mengenai isu publik, Data Terbuka Pemerintah adalah sumber data sekunder yang paling kredibel, mudah diakses, dan cepat diperoleh sebagai langkah awal analisis."
+          },
+          {
+            question: "Jika sebuah dataset yang digunakan untuk melatih sistem pengenalan wajah didominasi oleh satu ras atau jenis kelamin, konsekuensi terburuknya adalah...",
+            options: [
+              "Normalisasi data akan menjadi sangat sulit.",
+              "Model akan membutuhkan waktu pelatihan yang lebih lama.",
+              "Sistem akan menunjukkan tingkat kesalahan (akurasi rendah) yang signifikan ketika mengidentifikasi individu dari kelompok minoritas yang kurang terwakili.",
+              "Semua output model akan berupa teks.",
+              "Model berpotensi memperkuat bias yang sudah ada dalam data historis."
+            ],
+            correctAnswer: 2,
+            explanation: "Model tidak terlatih dengan baik pada fitur kelompok minoritas (kurang terwakili), sehingga kinerjanya buruk (akurasi rendah) saat mengidentifikasi mereka."
+          },
+          {
+            question: "data yang dipublikasikan di jurnal ilmiah terakreditasi cenderung memiliki kredibilitas yang lebih tinggi dibandingkan dengan data yang disajikan dalam iklan komersial, itu karenakan…",
+            options: [
+              "Iklan komersial selalu menggunakan outlier.",
+              "Jurnal ilmiah didukung oleh proses peer-review dengan metodologi transparan, sehingga kredibel.",
+              "Iklan komersial tidak pernah menggunakan data sekunder.",
+              "Iklan komersial sering memiliki bias karena dibuat untuk menonjolkan produk.",
+              "Jurnal ilmiah menggunakan bahasa formal."
+            ],
+            correctAnswer: 1,
+            explanation: "Proses peer-review menjamin validitas, objektivitas, dan transparansi metodologi, yang tidak dimiliki oleh iklan komersial."
+          },
+          {
+            question: "Dalam konteks UU PDP, sebuah perusahaan yang mengalami kebocoran data pribadi pelanggannya wajib memberitahukan insiden tersebut kepada regulator dan individu yang bersangkutan tanpa penundaan yang tidak perlu. Tujuan utama dari kewajiban ini adalah...",
+            options: [
+              "Untuk memastikan regulator mendapat informasi yang akurat mengenai insiden pelanggaran data.",
+              "Untuk memastikan subjek data mendapatkan pemberitahuan resmi secara tepat waktu.",
+              "Untuk memitigasi kerugian lebih lanjut dan memastikan transparansi kepada subjek data.",
+              "Untuk memastikan seluruh data dienkripsi dengan standar baru.",
+              "Untuk memenuhi standar kepatuhan internal perusahaan."
+            ],
+            correctAnswer: 2,
+            explanation: "Pemberitahuan cepat memungkinkan subjek data (individu) mengambil tindakan pencegahan untuk mengurangi dampak kerugian."
+          },
+          {
+            question: "Seorang peneliti menemukan laporan statistik di sebuah platform media sosial yang terkenal sering menyebarkan informasi palsu (hoax). Meskipun laporannya tampak meyakinkan, mengapa kriteria Where dapat menyebabkan keraguan terhadap kredibilitas data tersebut?",
+            options: [
+              "Karena data tersebut pasti sudah usang.",
+              "Karena data tersebut tidak mungkin primer.",
+              "Karena platform publikasi yang tidak kredibel meningkatkan risiko bahwa data tersebut belum terverifikasi atau sengaja dimanipulasi.",
+              "Karena data tersebut terlalu panjang.",
+              "Karena platform tersebut tidak memiliki proses verifikasi sumber."
+            ],
+            correctAnswer: 2,
+            explanation: "Kredibilitas sumber publikasi (Where) adalah indikator kunci keandalan data. Platform yang sering menyebar hoax secara inheren tidak kredibel."
+          }
+        ]
+      },
+      {
+        id: 2,
+        name: "Subtes TP 1.2",
+        questions: [
+          {
+            question: "Dalam tahap Eksplorasi Data (EDA), seorang analis menghabiskan waktu berjam-jam untuk membuat boxplot dan histogram. Tujuan utama dari aktivitas ini adalah...",
+            options: [
+              "Untuk menormalkan data.",
+              "Untuk membersihkan data kosong.",
+              "Untuk menggabungkan kolom data.",
+              "Untuk memvisualisasikan distribusi data, mendeteksi outlier, dan memahami korelasi antarvariabel.",
+              "Untuk mengubah huruf kapital menjadi huruf kecil."
+            ],
+            correctAnswer: 3,
+            explanation: "Visualisasi adalah inti dari EDA untuk memahami bentuk data, sebaran, dan anomali sebelum pemodelan."
+          },
+          {
+            question: "Seorang data scientist menemukan bahwa kolom 'Nama Pegawai' mengandung spasi berlebihan, sedangkan kolom 'Gaji' memiliki beberapa nilai kosong. Urutan langkah pra-pemrosesan yang paling efisien untuk mengatasi masalah ini adalah...",
+            options: [
+              "Normalisasi Gaji, Data Cleaning Spasi.",
+              "Pemodelan Data, Visualisasi Data.",
+              "Pembersihan Data (atasi spasi dan nilai kosong), lalu Transformasi Data (Normalisasi Gaji, jika diperlukan).",
+              "Data Transformation, Data Cleaning.",
+              "Eksplorasi Data, Normalisasi Data."
+            ],
+            correctAnswer: 2,
+            explanation: "Masalah kualitas (spasi, nilai kosong) harus dibersihkan dulu (Data Cleaning), baru kemudian data disiapkan/diubah skalanya (Transformasi)."
+          },
+          {
+            question: "Dataset penjualan sebuah toko berisi nilai outlier yang sangat besar (misalnya, satu transaksi senilai 500 juta) di tengah transaksi rata-rata 1 juta. Jika outlier ini tidak ditangani, metrik statistik mana yang paling terdistorsi atau terpengaruh secara signifikan?",
+            options: [
+              "Modus (Mode)",
+              "Median",
+              "Rata-rata (Mean)",
+              "Standar Deviasi",
+              "Jangkauan (Range)"
+            ],
+            correctAnswer: 2,
+            explanation: "Mean dihitung dari jumlah total nilai, sehingga sangat sensitif dan tertarik oleh nilai ekstrem (outlier), tidak seperti Median atau Modus."
+          },
+          {
+            question: "Dalam dataset usia peserta, Kamu menemukan 20% data kosong. Metode imputasi (pengisian nilai) yang paling konservatif dan paling kecil risikonya untuk mendistorsi distribusi data adalah mengganti nilai kosong dengan...",
+            options: [
+              "Nilai 0",
+              "Nilai rata-rata (Mean)",
+              "Nilai median",
+              "Nilai maksimum",
+              "Nilai outlier"
+            ],
+            correctAnswer: 2,
+            explanation: "Median (nilai tengah) tahan terhadap outlier; menggunakannya untuk imputasi paling kecil risikonya mendistorsi distribusi data asli."
+          },
+          {
+            question: "Mengapa Normalisasi Data (mengubah rentang menjadi 0 hingga 1) sangat krusial sebelum melatih model machine learning seperti K-Nearest Neighbors (KNN)?",
+            options: [
+              "Karena Normalisasi membantu menghilangkan outlier.",
+              "Karena Normalisasi mengubah data kategorikal menjadi numerik.",
+              "Karena Normalisasi mencegah fitur dengan rentang nilai besar (misalnya Gaji) mendominasi perhitungan jarak dibandingkan fitur dengan rentang nilai kecil (misalnya Usia).",
+              "Karena Normalisasi memastikan semua data adalah integer.",
+              "Karena Normalisasi mempercepat proses data cleaning."
+            ],
+            correctAnswer: 2,
+            explanation: "KNN berbasis jarak. Normalisasi memastikan semua fitur berkontribusi setara dalam perhitungan jarak."
+          },
+          {
+            question: "Kamu memiliki dua dataset fitur: (1) Suhu dalam Celsius (rentang 15-40) dan (2) Kelembapan (rentang 0-100). Jika Kamu menggunakan Standardisasi (Z-Score) pada kedua dataset, tujuan utamanya adalah...",
+            options: [
+              "Agar rentang kedua fitur menjadi sama-sama 0 hingga 1.",
+              "Untuk menghitung jarak Euclidean antar fitur.",
+              "Untuk menggabungkan kedua dataset menjadi satu.",
+              "Untuk mengubah kedua fitur agar memiliki rata-rata 0 dan standar deviasi 1, sehingga distribusinya setara untuk pemodelan statistik.",
+              "Untuk mengubah dataset menjadi data sekunder."
+            ],
+            correctAnswer: 3,
+            explanation: "Standardisasi menciptakan distribusi data dengan ���=0 dan σ=1, menghilangkan pengaruh unit dan skala."
+          },
+          {
+            question: "Bagaimana Visualisasi Data (seperti boxplot atau scatter plot) dalam tahap EDA dapat membantu proses Data Cleaning?",
+            options: [
+              "Visualisasi membantu mengaplikasikan fungsi IF.",
+              "Visualisasi dapat langsung mengubah missing values menjadi median.",
+              "Visualisasi memberikan gambaran visual yang jelas tentang adanya outlier dan pola yang tidak wajar, memandu proses penghapusan atau penyesuaian data.",
+              "Visualisasi secara otomatis menerapkan Normalisasi.",
+              "Visualisasi menghitung nilai p-value data."
+            ],
+            correctAnswer: 2,
+            explanation: "Boxplot menunjukkan outlier, dan scatter plot menunjukkan pola yang tidak wajar. Analis dapat mengidentifikasi data kotor secara visual."
+          },
+          {
+            question: "Dalam dataset pelanggan, kolom 'Status Pelanggan' berisi nilai 'Baru', 'Loyal', dan 'VIP'. Model machine learning tidak dapat memproses teks. Metode transformasi data yang paling tepat untuk mengubah kolom ini menjadi numerik adalah...",
+            options: [
+              "Standardisasi",
+              "Normalisasi",
+              "One-Hot Encoding atau Label Encoding",
+              "Penerapan fungsi CONCAT",
+              "Penerapan fungsi CLEAN"
+            ],
+            correctAnswer: 2,
+            explanation: "Model ML tidak memproses teks. Encoding (seperti One-Hot atau Label) adalah cara mengubah variabel kategorikal menjadi representasi numerik."
+          },
+          {
+            question: "Jika seorang data scientist melewati tahap pra-pemrosesan (pembersihan dan transformasi) dan langsung melatih model. Hasil analisis yang paling mungkin terjadi adalah...",
+            options: [
+              "Model akan overfit dan bekerja dengan sangat baik.",
+              "Akurasi model akan meningkat secara signifikan.",
+              "Model akan menghasilkan output yang tidak akurat, sulit diinterpretasi, atau bahkan gagal dilatih karena adanya data kotor (outlier, nilai kosong, format yang salah).",
+              "Proses pelatihan dapat gagal atau berjalan lebih lambat karena data kotor menyulitkan model.",
+              "Z-Score data akan menjadi 1."
+            ],
+            correctAnswer: 2,
+            explanation: "Data kotor (nilai kosong, outlier, format salah) merusak integritas pelatihan, menyebabkan model tidak dapat belajar dengan benar atau gagal secara teknis."
+          },
+          {
+            question: "Perbedaan konseptual utama antara Data Cleaning dan Data Transformation adalah...",
+            options: [
+              "Cleaning fokus pada Normalisasi, Transformation fokus pada Outlier.",
+              "Transformation fokus pada penanganan missing values.",
+              "Transformation hanya berlaku untuk data teks.",
+              "Cleaning fokus pada perbaikan kualitas (mengatasi outlier, nilai kosong), sedangkan Transformation fokus pada penyesuaian skala atau format data (Normalisasi, Encoding).",
+              "Keduanya adalah langkah yang sama persis."
+            ],
+            correctAnswer: 3,
+            explanation: "Cleaning adalah tentang memperbaiki kesalahan. Transformation adalah tentang mengubah struktur/format data agar sesuai dengan kebutuhan model."
+          },
+          {
+            question: "Seorang analis menemukan bahwa kolom alamat berisi spasi berlebihan DAN karakter non-cetak yang tidak terlihat. Urutan penggunaan fungsi Excel yang paling tepat untuk merapikan kolom ini adalah...",
+            options: [
+              "=TRIM(CLEAN(Alamat))",
+              "=TRIM(Alamat)",
+              "=SUBSTITUTE(Alamat,CHAR(10),\"\")",
+              "=CLEAN(TRIM(Alamat)) atau =TRIM(CLEAN(Alamat))",
+              "=PROPER(TRIM(CLEAN(Alamat)))"
+            ],
+            correctAnswer: 3,
+            explanation: "CLEAN menghapus karakter non-cetak, dan TRIM menghapus spasi berlebihan. Urutan keduanya biasanya tidak terlalu signifikan, sehingga keduanya benar."
+          },
+          {
+            question: "Diberikan kriteria kelulusan: A jika Nilai > 90, B jika Nilai > 80, dan C jika Nilai < 80. Jika sel B2 berisi 88, rumus Excel yang akan menghasilkan output yang benar adalah...",
+            options: [
+              "=IF(B2>90, \"A\", \"C\")",
+              "=IF(B2>80, \"B\", IF(B2>90, \"A\", \"C\"))",
+              "=IF(B2>90, \"A\", IF(B2>80, \"B\", \"C\"))",
+              "=IF(B2<80, \"C\", \"A\")",
+              "=IF(B2>90,\"A\",\"B\")"
+            ],
+            correctAnswer: 2,
+            explanation: "Fungsi IF harus disusun dari kondisi yang paling ketat (>90) ke yang kurang ketat. Jika B2=88, kondisi pertama salah, kondisi kedua benar, menghasilkan B."
+          },
+          {
+            question: "Sel A1 berisi tanggal lahir karyawan (19/11/1990) dan sel B1 berisi tanggal hari ini (19/11/2025). Rumus Excel yang tepat untuk menghitung usia karyawan dalam tahun penuh adalah...",
+            options: [
+              "=DATEDIF(B1, A1, \"Y\")",
+              "=NETWORKDAYS(A1, B1, \"Y\")",
+              "=DATEDIF(A1, B1, \"Y\")",
+              "=YEAR(B1) - YEAR(A1)",
+              "=TODAY() - A1"
+            ],
+            correctAnswer: 2,
+            explanation: "Fungsi DATEDIF digunakan untuk menghitung selisih antara dua tanggal dalam unit tertentu. Argumen \"Y\" menghitung tahun penuh."
+          },
+          {
+            question: "Kolom A1 berisi \"PROYEK\" dan B1 berisi \"Akhir\". Rumus yang akan menghasilkan teks \"Proyek Akhir\" adalah...",
+            options: [
+              "=PROPER(CONCAT(A1,\" \",B1))",
+              "=TRIM(PROPER(A1, B1))",
+              "=CONCAT(LOWER(A1), UPPER(B1))",
+              "=IF(A1, B1, \"GABUNG\")",
+              "=DATEDIF(A1, B1, \"Y\")"
+            ],
+            correctAnswer: 0,
+            explanation: "CONCAT menggabungkan teks. \" \" menambahkan spasi. PROPER mengubah huruf awal setiap kata menjadi kapital (Proyek Akhir)."
+          },
+          {
+            question: "Seorang analis ingin mencoba mencari nilai di Kolom C, namun ingin mengembalikan nilai dari Kolom A (Nama Produk). Jika ia hanya menggunakan fungsi VLOOKUP, masalah yang akan ditemui adalah...",
+            options: [
+              "VLOOKUP tidak dapat bekerja pada data teks.",
+              "VLOOKUP hanya dapat mencari data di kolom referensi yang berada di sebelah kanan Kolom A (tidak dapat mencari ke kiri).",
+              "VLOOKUP hanya dapat mencari nilai outlier.",
+              "VLOOKUP akan menyebabkan bias data.",
+              "VLOOKUP hanya dapat mencari di tabel horizontal."
+            ],
+            correctAnswer: 1,
+            explanation: "VLOOKUP (Vertical Lookup) secara default hanya dapat mengembalikan nilai dari kolom yang berada di sebelah kanan kolom pencarian."
+          },
+          {
+            question: "Untuk mengatasi kelemahan pada soal No. 29 (mencari nama produk di Kolom C berdasarkan ID di Kolom A), kombinasi fungsi yang paling efisien untuk melakukan lookup ke kiri adalah...",
+            options: [
+              "=INDEX(Kolom C, MATCH(ID, Kolom A, 0))",
+              "=VLOOKUP(ID, Kolom C, 1, FALSE)",
+              "=HLOOKUP(ID, Kolom A, 3, FALSE)",
+              "=IF(ID, Kolom C, Kolom A)",
+              "=CONCAT(Kolom C, Kolom A)"
+            ],
+            correctAnswer: 0,
+            explanation: "Kombinasi INDEX dan MATCH memungkinkan pencarian (lookup) nilai di kolom mana pun (Kolom C) dan mengembalikan nilai dari kolom mana pun (Kolom A), mengatasi keterbatasan arah VLOOKUP."
+          },
+          {
+            question: "Seorang manajer menggunakan fungsi NOW() di sel B5 untuk mencatat waktu persetujuan laporan. Setiap kali spreadsheet dibuka, nilai di B5 berubah. Dampak paling signifikan dari perilaku volatile fungsi NOW() ini adalah...",
+            options: [
+              "Data menjadi outlier.",
+              "Nilai waktu tidak permanen karena fungsi NOW() selalu berubah tiap membuka file.",
+              "Fungsi DATEDIF menjadi tidak bisa digunakan.",
+              "Hanya data numerik yang dapat dimasukkan di sel lain.",
+              "Data akan otomatis dinormalisasi."
+            ],
+            correctAnswer: 1,
+            explanation: "Fungsi volatile seperti NOW() dan TODAY() akan menghitung ulang setiap kali spreadsheet dibuka, menyebabkan nilai waktu yang dicatat tidak statis."
+          },
+          {
+            question: "Jika sel A1 berisi \"KUPAS TUNTAS INFORMATIKA\", rumus =PROPER(LOWER(A1)) akan menghasilkan...",
+            options: [
+              "\"KUPAS TUNTAS INFORMATIKA\"",
+              "\"kupas tuntas informatika\"",
+              "\"kupastuntas informatika\"",
+              "\"Kupas tuntas informatika\"",
+              "\"Kupas Tuntas Informatika\""
+            ],
+            correctAnswer: 4,
+            explanation: "LOWER mengubah semua menjadi huruf kecil (\"kupas tuntas informatika\"). PROPER kemudian mengubah huruf pertama setiap kata menjadi kapital."
+          },
+          {
+            question: "Teks \" Kualitas Data \" (terdapat 1 spasi di awal, 2 spasi di tengah, dan 1 spasi di akhir) disimpan di sel A1. Jika diterapkan rumus =TRIM(A1), tujuan utama dari pembersihan ini adalah…",
+            options: [
+              "Mengubah semua huruf menjadi huruf kecil.",
+              "Menghapus karakter non-cetak.",
+              "Menghilangkan spasi ganda, spasi di awal, dan spasi di akhir agar teks terstandardisasi untuk pencarian.",
+              "Menghitung jumlah kata dalam teks.",
+              "Mengubah teks menjadi numerik."
+            ],
+            correctAnswer: 2,
+            explanation: "TRIM() berfungsi menormalkan spasi, meninggalkan hanya satu spasi tunggal di antara kata-kata dan menghilangkan spasi di kedua ujung teks."
+          },
+          {
+            question: "Kamu perlu menampilkan \"Diskon 10%\" jika jumlah Pembelian (sel C2) lebih besar dari Target Penjualan (sel D2). Rumus yang tepat untuk sel E2 adalah...",
+            options: [
+              "=IF(C2>D2, \"Diskon 10%\", \"Tidak Ada Diskon\")",
+              "=IF(D2<C2, \"Tidak Ada Diskon\", \"Diskon 10%\")",
+              "=IF(C2>D2, \"Diskon 10%\", \"\")",
+              "=IF(C2=\"Diskon 10%\", D2, 0)",
+              "=IF(C2<=D2, \"Tidak Ada Diskon\", \"Diskon 10%\")"
+            ],
+            correctAnswer: 0,
+            explanation: "Rumus IF mengikuti struktur: =IF(logical_test, value_if_true, value_if_false). Jika C2>D2 benar, outputnya adalah Diskon, jika salah (C2<=D2), outputnya adalah Tidak Ada Diskon."
+          },
+          {
+            question: "HLOOKUP digunakan untuk mencari data pada baris. Kelemahan utama HLOOKUP dalam mencari data adalah...",
+            options: [
+              "HLOOKUP hanya dapat mencari di baris terakhir.",
+              "Hanya dapat mencari nilai kunci pada baris paling atas dari array data.",
+              "Tidak dapat bekerja pada data yang sudah diurutkan.",
+              "Tidak dapat mengembalikan nilai teks.",
+              "HLOOKUP tidak dapat mencari nilai ke arah atas."
+            ],
+            correctAnswer: 1,
+            explanation: "HLOOKUP (Horizontal Lookup) memerlukan nilai kunci pencarian berada di baris pertama dari tabel data, mirip dengan VLOOKUP yang membutuhkan kunci di kolom pertama."
+          },
+          {
+            question: "Seorang manajer proyek ingin menghitung durasi kerja murni antara tanggal mulai (A1) dan tanggal selesai (B1), tidak termasuk hari libur nasional dan akhir pekan. Fungsi Excel yang harus digunakan adalah...",
+            options: [
+              "DATEDIF()",
+              "DAYS()",
+              "NETWORKDAYS()",
+              "WORKDAY()",
+              "NOW()"
+            ],
+            correctAnswer: 2,
+            explanation: "NETWORKDAYS() menghitung jumlah hari kerja murni antara dua tanggal, secara otomatis mengecualikan akhir pekan (Sabtu & Minggu) dan opsional mengecualikan daftar hari libur."
+          },
+          {
+            question: "Diberikan rumus =IF(AND(A1>10, B1=\"OK\"), \"Lulus Cek\", \"Gagal\"). Jika A1=15 dan B1=\"Gagal\", output yang dihasilkan adalah...",
+            options: [
+              "Lulus Cek",
+              "15",
+              "10",
+              "Gagal",
+              "OK"
+            ],
+            correctAnswer: 3,
+            explanation: "Kondisi AND membutuhkan kedua syarat benar. Syarat A1>10 (15>10) benar. Syarat B1=\"OK\" (B1=\"Gagal\") salah. Karena salah satu salah, maka AND menghasilkan FALSE, sehingga outputnya adalah \"Gagal\"."
+          },
+          {
+            question: "Seorang analis menggunakan =TODAY() untuk mencatat tanggal saat ini. Apa dampak signifikan dari fungsi ini dalam laporan statis?",
+            options: [
+              "Fungsi ini akan menghasilkan outlier pada kolom tanggal.",
+              "Tanggal akan otomatis diperbarui setiap hari saat spreadsheet dibuka, sehingga catatan tanggal statis (fix) menjadi tidak mungkin tanpa mengonversi hasil rumus menjadi nilai.",
+              "Tanggal akan dinormalisasi menjadi 0 hingga 1.",
+              "Fungsi DATEDIF tidak dapat bekerja.",
+              "Data akan berubah menjadi teks."
+            ],
+            correctAnswer: 1,
+            explanation: "Sama seperti NOW(), TODAY() adalah fungsi volatile yang mengubah nilai setiap hari."
+          },
+          {
+            question: "Kamu mengimpor data historis dari sistem lama yang sering menyisipkan karakter kontrol non-cetak (misalnya line break atau carriage return) ke dalam kolom deskripsi. Fungsi yang paling efektif untuk menghapus karakter-karakter yang mengganggu pemformatan ini adalah...",
+            options: [
+              "TRIM()",
+              "LOWER()",
+              "PROPER()",
+              "CONCAT()",
+              "CLEAN()"
+            ],
+            correctAnswer: 4,
+            explanation: "Fungsi CLEAN() dirancang khusus untuk menghapus karakter-karakter non-cetak yang sering diimpor dari sistem lain atau teks multiline, yang dapat mengganggu pemformatan."
+          },
+          {
+            question: "Mengapa kombinasi INDEX dan MATCH lebih disarankan daripada VLOOKUP oleh para profesional data untuk pencarian di tabel besar?",
+            options: [
+              "Karena MATCH secara otomatis menormalkan data.",
+              "Karena VLOOKUP tidak dapat mencari di tabel horizontal.",
+              "Karena INDEX/MATCH menawarkan fleksibilitas untuk mencari (lookup) ke kanan maupun ke kiri dari kolom kunci, dan secara komputasi lebih efisien pada dataset yang sangat besar.",
+              "Karena VLOOKUP kurang fleksibel saat struktur kolom berubah.",
+              "Karena INDEX/MATCH hanya dapat mencari nilai numerik."
+            ],
+            correctAnswer: 2,
+            explanation: "Fleksibilitas arah pencarian dan efisiensi kinerja adalah keunggulan utama INDEX/MATCH."
+          }
+        ]
+      },
+      {
+        id: 3,
+        name: "Subtes TP 1.3",
+        questions: [
+          {
+            question: "Berdasarkan konsep Data-Driven Decision Making (DDDM), manakah dari langkah-langkah berikut yang merupakan tahapan yang harus dilakukan setelah Menganalisis Data tetapi sebelum Mengambil Keputusan?",
+            options: [
+              "Membersihkan dan Mengorganisasi Data.",
+              "Evaluasi dan Revisi Keputusan.",
+              "Mengumpulkan Data.",
+              "Menarik Kesimpulan (menemukan pola, tren, atau hubungan antarvariabel).",
+              "Mengabaikan hasil analisis dan mengikuti intuisi."
+            ],
+            correctAnswer: 3,
+            explanation: "Setelah data dianalisis (dihitung, divisualisasi), langkah logis berikutnya adalah menarik kesimpulan dari analisis tersebut, yang kemudian akan mendasari keputusan."
+          },
+          {
+            question: "Perhatikan data penjualan minuman di bulan Januari–Juni berikut:\nBulan | Jumlah Penjualan (cup)\nJan: 120, Feb: 140, Mar: 180, Apr: 200, Mei: 160, Jun: 220\n\nHitunglah rata-rata (mean) jumlah penjualan bulanan selama periode tersebut. Jika rata-rata ini digunakan sebagai patokan minimal, berapa bulan yang penjualannya di atas rata-rata tersebut?",
+            options: [
+              "Rata-rata 160 cup; 3 bulan (Mar, Apr, Jun).",
+              "Rata-rata 170 cup; 4 bulan (Mar, Apr, Mei, Jun).",
+              "Rata-rata 170 cup; 3 bulan (Mar, Apr, Jun).",
+              "Rata-rata 160 cup; 4 bulan (Feb, Mar, Apr, Jun).",
+              "Rata-rata 180 cup; 2 bulan (Apr, Jun)."
+            ],
+            correctAnswer: 2,
+            explanation: "Rata-rata: (120+140+180+200+160+220)/6=1020/6=170 cup. Penjualan di atas 170 cup: Maret (180), April (200), Juni (220). Total 3 bulan."
+          },
+          {
+            question: "Manakah dari pernyataan berikut yang merupakan alasan paling kuat yang menunjukkan pentingnya Pengambilan Keputusan Berbasis Data (DDDM)?",
+            options: [
+              "Keputusan akan menjadi lebih populer di kalangan masyarakat.",
+              "Keputusan dapat diambil lebih cepat tanpa perlu evaluasi.",
+              "Keputusan menjadi lebih objektif dan rasional serta dapat dipertanggungjawabkan, karena didukung oleh bukti nyata.",
+              "DDDM menjamin keputusan yang diambil akan selalu menghasilkan keuntungan.",
+              "Mengurangi kebutuhan untuk mengumpulkan data dari berbagai sumber."
+            ],
+            correctAnswer: 2,
+            explanation: "DDDM menghilangkan bias subjektif dan menyediakan bukti (evidence) nyata untuk mendukung tindakan, meningkatkan akuntabilitas dan rasionalitas."
+          },
+          {
+            question: "Skenario: Kamu adalah kepala sekolah yang mendapatkan hasil survei bahwa 80% siswa puas dengan fasilitas perpustakaan dan 50% siswa tidak puas dengan fasilitas laboratorium. Berdasarkan penarikan kesimpulan yang logis dari data tersebut, keputusan manakah yang harus diprioritaskan oleh sekolah?",
+            options: [
+              "Mempertahankan fasilitas perpustakaan karena sudah 80% puas.",
+              "Melakukan perbaikan kecil pada semua fasilitas secara merata.",
+              "Memprioritaskan peningkatan fasilitas laboratorium karena tingkat ketidakpuasan lebih tinggi.",
+              "Mengabaikan hasil survei dan berfokus pada kegiatan ekstrakurikuler.",
+              "Menambah jam buka perpustakaan."
+            ],
+            correctAnswer: 2,
+            explanation: "Fokus harus pada area di mana masalah (ketidakpuasan) paling parah, yaitu laboratorium (50% tidak puas ≈ 50% puas)."
+          },
+          {
+            question: "Perhatikan data penjualan Data Kasus 2 (Bisnis Kecil) berikut:\nJenis Minuman | Penjualan (cup/minggu)\nEs Teh: 120, Es Jeruk: 180, Kopi Dingin: 90, Jus Mangga: 150, Cokelat Dingin: 70\n\nBerapa persentase kontribusi penjualan Es Jeruk terhadap total penjualan minuman minggu tersebut?",
+            options: [
+              "29.5 %",
+              "34.5 %",
+              "19.5 %",
+              "24.5 %",
+              "40 %"
+            ],
+            correctAnswer: 0,
+            explanation: "Total Penjualan: 120+180+90+150+70=610 cup. Kontribusi Es Jeruk: (180/610)��100%≈29.5%."
+          },
+          {
+            question: "Kamu ingin merancang kebijakan untuk meningkatkan prestasi belajar siswa (Data Kasus 1). Kamu mengamati pola data dan melihat bahwa siswa dengan Persentase Kehadiran yang tinggi (90-an%) cenderung memiliki Nilai Rata-rata yang tinggi (88-92). Rancangan saran kebijakan yang logis dan berbasis data untuk meningkatkan prestasi belajar siswa, sesuai dengan tren yang tepat adalah…",
+            options: [
+              "Menghapus mata pelajaran yang sulit.",
+              "Memberikan bonus kepada siswa yang nilainya 100.",
+              "Menciptakan program insentif atau penghargaan untuk siswa dengan tingkat kehadiran di atas 95%.",
+              "Mengurangi jam belajar di sekolah.",
+              "Mengubah fasilitas laboratorium."
+            ],
+            correctAnswer: 2,
+            explanation: "Saran harus didasarkan pada hubungan yang diamati (Kehadiran → Nilai). Mendorong peningkatan variabel Kehadiran secara logis akan meningkatkan variabel Nilai."
+          },
+          {
+            question: "Apa risiko utama dari menafsirkan secara berlebihan (over-interpretation) hasil analisis data, seperti yang dihindari dalam penarikan kesimpulan yang benar?",
+            options: [
+              "Keputusan akan selalu didasarkan pada fakta.",
+              "Risiko kehilangan pola atau tren yang ada.",
+              "Menyebabkan kesimpulan menjadi spekulatif, tidak didukung oleh fakta yang ada, dan menghasilkan keputusan yang salah.",
+              "Data menjadi lebih sulit dibersihkan dan diorganisasi.",
+              "Diagram yang digunakan menjadi tidak akurat."
+            ],
+            correctAnswer: 2,
+            explanation: "Over-interpretation berarti melampaui apa yang sebenarnya ditunjukkan oleh data, yang berujung pada asumsi yang tidak berdasar."
+          },
+          {
+            question: "Data Kasus SMAN 2 Kec. Kapur IX menunjukkan Pilwana memiliki Persentase Kehadiran 97% dan Nilai Rata-rata 92, sementara Zegha memiliki Kehadiran 50% dan Nilai Rata-rata 60. Berdasarkan data ini, manakah yang merupakan hubungan antarvariabel yang paling mungkin ditemukan dalam tugas analisis, dan alat statistik dasar apa yang paling sesuai untuk memverifikasinya?",
+            options: [
+              "Tidak ada hubungan; Histogram.",
+              "Hubungan negatif (Kehadiran naik, Nilai turun); Median.",
+              "Hubungan positif yang kuat (Kehadiran naik, Nilai naik); Grafik Garis atau Diagram Batang.",
+              "Hubungan terbalik; Rata-rata (Mean).",
+              "Hubungan netral; Diagram Lingkaran."
+            ],
+            correctAnswer: 2,
+            explanation: "Data menunjukkan tren yang jelas: semakin tinggi kehadiran, semakin tinggi nilai. Ini adalah hubungan positif. Visualisasi dasar seperti Grafik Garis atau Diagram Batang sudah cukup untuk memverifikasi tren ini."
+          },
+          {
+            question: "Kamu adalah penjual minuman di SMAN 2 Kec. Kapur IX. Minuman terlaris adalah Es Jeruk (180 cup) dan yang paling sedikit terjual adalah Cokelat Dingin (70 cup). Rancangan keputusan bisnis yang paling tepat dan berbasis data untuk Cokelat Dingin guna memaksimalkan penjualan minggu depan yaitu…",
+            options: [
+              "Menghentikan penjualan Es Jeruk.",
+              "Menaikkan harga Cokelat Dingin.",
+              "Memberikan diskon promosi atau membuat paket kombo untuk Cokelat Dingin agar menarik minat pelanggan.",
+              "Mengganti semua jenis minuman lain dengan Cokelat Dingin.",
+              "Membeli bahan baku Kopi Dingin lebih banyak."
+            ],
+            correctAnswer: 2,
+            explanation: "Logika bisnis berbasis data adalah mengatasi penjualan terendah dengan promosi atau insentif (menarik pelanggan untuk mencoba/membeli) daripada mengabaikan atau menaikkan harga."
+          },
+          {
+            question: "Apa tujuan utama dari melakukan proses Membersihkan dan Mengorganisasi Data dalam langkah-langkah DDDM?",
+            options: [
+              "Untuk memprediksi hasil di masa depan.",
+              "Untuk memastikan data akurat, lengkap, dan tidak ada duplikasi sebelum analisis.",
+              "Untuk memilih satu pilihan terbaik dari beberapa alternatif.",
+              "Untuk menggunakan alat statistik yang kompleks.",
+              "Untuk menentukan kapan keputusan harus diambil."
+            ],
+            correctAnswer: 1,
+            explanation: "Data yang bersih adalah prasyarat mutlak untuk analisis yang valid dan kesimpulan yang benar."
+          },
+          {
+            question: "Berdasarkan definisi, tujuan utama dari Data Modeling adalah…",
+            options: [
+              "Untuk memprogram komputer agar bisa menyelesaikan masalah secara spesifik satu per satu.",
+              "Untuk mencari pola atau hubungan dari data yang sudah ada, misalnya pola antara 'jam belajar' dan 'nilai ujian'.",
+              "Untuk mengumpulkan data dari berbagai sumber.",
+              "Untuk membersihkan dan mengorganisasi data yang duplikat.",
+              "Untuk membuat visualisasi data dalam bentuk Pie Chart."
+            ],
+            correctAnswer: 1,
+            explanation: "Data Modeling (termasuk Machine Learning) bertujuan menemukan hubungan dan pola dalam data (misalnya: Y=f(X)) untuk membuat prediksi atau wawasan."
+          },
+          {
+            question: "Diberikan persamaan regresi linear sederhana Y = 50 + 10X. Jika nilai X (data input) berubah dari 5 menjadi 7, berapakah perkiraan perubahan nilai Y (nilai yang diprediksi) berdasarkan model tersebut, dan komponen manakah dalam rumus yang mewakili perubahan ini?",
+            options: [
+              "Nilai Y naik 50; diwakili oleh nilai a (intersep).",
+              "Nilai Y naik 10; diwakili oleh nilai b (perubahan setiap kali X naik 1).",
+              "Nilai Y naik 20; diwakili oleh nilai b.",
+              "Nilai Y naik 70; diwakili oleh nilai X.",
+              "Nilai Y tetap 50; diwakili oleh nilai a."
+            ],
+            correctAnswer: 2,
+            explanation: "X naik 7−5=2. Perubahan Y: 10×(Perubahan X)=10×2=20. Nilai b (koefisien regresi) mewakili perubahan Y setiap kali X naik 1."
+          },
+          {
+            question: "Mengapa Klasifikasi menjadi model prediksi yang tidak tepat jika tujuan analisisnya adalah memprediksi harga rumah?",
+            options: [
+              "Karena harga rumah memiliki pola yang tidak linear.",
+              "Karena Klasifikasi menghasilkan output berupa kategori atau pengelompokan (misalnya: 'murah' atau 'mahal'), bukan nilai berbentuk angka (harga spesifik) yang dibutuhkan.",
+              "Karena Klasifikasi membutuhkan data input berupa angka saja.",
+              "Karena harga rumah adalah variabel X (input).",
+              "Karena Klasifikasi hanya dapat digunakan di Python."
+            ],
+            correctAnswer: 1,
+            explanation: "Memprediksi harga rumah adalah masalah Regresi (memprediksi nilai kontinu/angka), bukan Klasifikasi (memprediksi label/kategori)."
+          },
+          {
+            question: "Kamu ingin membangun sistem yang dapat membedakan email masuk sebagai 'spam' atau 'bukan spam'. Konsep Machine Learning manakah yang paling sesuai untuk tugas ini?",
+            options: [
+              "Regresi Linear, karena hasilnya berbentuk angka.",
+              "Data Modeling, karena hasilnya adalah pencarian pola.",
+              "Klasifikasi, karena tujuannya adalah mengelompokkan data ke dalam kategori tertentu.",
+              "Standardisasi Data.",
+              "Prediksi Nilai Ujian."
+            ],
+            correctAnswer: 2,
+            explanation: "Tugas memisahkan data ke dalam dua atau lebih kategori (Spam/Bukan Spam) adalah definisi dari masalah Klasifikasi."
+          },
+          {
+            question: "Kamu mendapatkan persamaan: Y = 40 + 7X. Variabel Y adalah nilai ujian dan X adalah jam belajar. Berapakah perkiraan nilai yang didapatkan jika seorang siswa belajar selama 8 jam? (Pilih jawaban yang paling mendekati)",
+            options: [
+              "102.0",
+              "96.0",
+              "119.0",
+              "128.0",
+              "100.0"
+            ],
+            correctAnswer: 1,
+            explanation: "Y=40+7(8)=40+56=96."
+          },
+          {
+            question: "Berdasarkan rumus Regresi Linear Y=a+bX, apa yang diwakili oleh variabel X dan Y?",
+            options: [
+              "X adalah Nilai Awal (Intersep), Y adalah Perubahan Nilai.",
+              "X adalah Nilai yang Diprediksi, Y adalah Data Input.",
+              "X adalah Data Input (variabel independen), Y adalah Nilai yang Diprediksi (variabel dependen).",
+              "X dan Y keduanya adalah nilai intersep.",
+              "X adalah Jam Belajar, Y adalah Jam Tidur."
+            ],
+            correctAnswer: 2,
+            explanation: "X adalah faktor yang diukur atau diinput (misalnya jam belajar) untuk memprediksi nilai Y (misalnya nilai ujian)."
+          },
+          {
+            question: "Dalam konteks penggunaan spreadsheet (Excel/Google Sheets) untuk membuat prediksi sederhana, mengapa langkah 'Menampilkan Persamaan' dari Trendline adalah tahapan yang paling krusial?",
+            options: [
+              "Karena tanpa itu, Scatter Plot tidak dapat dibuat.",
+              "Karena persamaan tersebut menentukan apakah model yang dibuat adalah Klasifikasi.",
+              "Karena persamaan (y=mx+c) adalah model matematis yang dapat digunakan untuk menghitung dan memprediksi nilai y baru secara spesifik.",
+              "Karena fungsi tersebut hanya ada di Google Sheets.",
+              "Karena itu akan mengubah data menjadi database."
+            ],
+            correctAnswer: 2,
+            explanation: "Persamaan (model) adalah hasil akhir dari regresi yang memungkinkan analis melakukan prediksi."
+          },
+          {
+            question: "Sebuah model regresi memprediksi bahwa nilai ujian minimum yang bisa didapatkan (saat jam belajar X=0) adalah a=55. Setiap jam belajar tambahan, nilai naik b=8. Penulisan persamaan regresi yang tepat berdasarkan skenario tersebut, dan prediksi nilai untuk siswa yang belajar selama 2 jam yaitu…",
+            options: [
+              "Y = 8 + 55X; Prediksi Nilai = 118.",
+              "Y = 55 + 8X; Prediksi Nilai = 63.",
+              "Y = 55 + 8X; Prediksi Nilai = 71.",
+              "Y = 8 + 55X; Prediksi Nilai = 71.",
+              "Y = 55 - 8X; Prediksi Nilai = 39."
+            ],
+            correctAnswer: 2,
+            explanation: "Persamaan: Y=Intersep+Koefisien×X=55+8X. Prediksi untuk X=2: Y=55+8(2)=55+16=71."
+          },
+          {
+            question: "Perhatikan perbedaan antara Regresi dan Klasifikasi:\nJenis | Hasil Prediksi | Contoh\nRegresi: Angka | Prediksi nilai ujian, harga rumah\nKlasifikasi: Kategori | Prediksi jenis buah, status kelulusan\n\nJika Kamu ingin memprediksi 'tingkat kelulusan' (Lulus/Tidak Lulus) berdasarkan nilai rata-rata, mengapa Klasifikasi lebih sesuai dibandingkan Regresi?",
+            options: [
+              "Karena Regresi hanya bisa memprediksi dua angka.",
+              "Karena status kelulusan adalah output yang bersifat kategori, yang merupakan domain dari Klasifikasi.",
+              "Karena memprediksi kelulusan tidak membutuhkan data input.",
+              "Karena Regresi tidak bisa menggunakan Scatter Plot.",
+              "Karena nilai rata-rata adalah data output."
+            ],
+            correctAnswer: 1,
+            explanation: "Hasil prediksi bukan angka spesifik, tetapi label diskrit (Lulus atau Tidak Lulus)."
+          },
+          {
+            question: "Kamu adalah seorang data scientist pemula yang ingin memprediksi nilai ujian siswa menggunakan Machine Learning. Urutan langkah yang benar dan paling sederhana untuk membuat model prediksi ini di Google Sheets/Excel adalah…",
+            options: [
+              "Imputasi data hilang → Buat Bar Chart → Tulis persamaan secara manual.",
+              "Ambil data mentah → Lakukan Regresi Linear di Python → Cetak output.",
+              "Masukkan data Jam Belajar dan Nilai → Buat Scatter Plot → Tambahkan Trendline Linear → Tampilkan Persamaan.",
+              "Tampilkan Persamaan → Buat Pie Chart → Masukkan data.",
+              "Hitung Mean dan Median → Gunakan Formula SQL."
+            ],
+            correctAnswer: 2,
+            explanation: "Ini adalah urutan standar untuk mendapatkan model regresi linear visual dan persamaannya di aplikasi spreadsheet."
+          },
+          {
+            question: "Jika seorang analis ingin menyajikan data yang menunjukkan 'Perubahan nilai rata-rata tiap bulan' (sebuah tren waktu), jenis grafik manakah yang paling tepat untuk digunakan?",
+            options: [
+              "Diagram Lingkaran (Pie Chart)",
+              "Grafik Batang (Bar Chart)",
+              "Grafik Garis (Line Chart)",
+              "Scatter Plot",
+              "Grafik Area"
+            ],
+            correctAnswer: 2,
+            explanation: "Grafik Garis secara eksplisit dirancang untuk menunjukkan tren dan perubahan nilai kontinu dari waktu ke waktu."
+          },
+          {
+            question: "Kamu memiliki hasil analisis yang menunjukkan adanya korelasi antara jam belajar dan nilai ujian. Kamu menyajikan data ini menggunakan Scatter Plot. Prinsip Komunikasi Data manakah yang secara spesifik diwakili oleh penggunaan Scatter Plot dalam skenario ini, dan mengapa?",
+            options: [
+              "Akurat; karena hanya menampilkan data yang sudah valid.",
+              "Menarik; karena menggunakan warna yang memikat.",
+              "Bermakna; karena grafik tersebut secara langsung menjawab pertanyaan atau menyampaikan pesan tentang hubungan antar variabel.",
+              "Relevan; karena hanya data penting yang disajikan.",
+              "Jelas; karena hanya menggunakan satu sumbu."
+            ],
+            correctAnswer: 2,
+            explanation: "Scatter Plot paling efektif menampilkan hubungan/korelasi antar dua variabel, yang merupakan wawasan atau makna yang ditarik dari data."
+          },
+          {
+            question: "Manakah dari tindakan berikut yang merupakan pelanggaran paling serius terhadap prinsip 'Akurat' dan 'Jelas' dalam Komunikasi Data?",
+            options: [
+              "Menggunakan terlalu banyak warna.",
+              "Menghilangkan label sumbu dan legenda.",
+              "Memanipulasi skala sumbu vertikal pada grafik untuk membuat kenaikan tren terlihat lebih dramatis.",
+              "Menggunakan Bar Chart untuk membandingkan proporsi.",
+              "Menggunakan Google Sheets daripada Power BI."
+            ],
+            correctAnswer: 2,
+            explanation: "Manipulasi skala secara langsung mendistorsi representasi data, melanggar prinsip Akurat dan menyesatkan audiens."
+          },
+          {
+            question: "Analisis menunjukkan bahwa 60% siswa lebih sering menggunakan Instagram, 25% TikTok, dan 15% YouTube. Rancangan Narasi yang paling efektif dan bermakna untuk menyertai visualisasi data ini adalah…",
+            options: [
+              "Penggunaan Instagram adalah 60%, TikTok 25%, dan YouTube 15%.",
+              "Siswa hanya menggunakan tiga platform ini.",
+              "\"Sebagian besar siswa lebih aktif di Instagram, menunjukkan platform ini masih menjadi media utama untuk berinteraksi dan berbagi informasi di kalangan remaja.\"",
+              "Kita harus mempromosikan YouTube.",
+              "Siswa harus berhenti menggunakan media sosial."
+            ],
+            correctAnswer: 2,
+            explanation: "Narasi yang efektif harus menginterpretasikan angka (60% = sebagian besar) dan menarik kesimpulan (masih menjadi media utama) daripada hanya mengulang angka."
+          },
+          {
+            question: "Tiga komponen utama yang harus digabungkan dalam Data Storytelling adalah...",
+            options: [
+              "Data, Intersep, dan Regresi.",
+              "Data, Visualisasi, dan Narasi.",
+              "Analisis, Model Prediksi, dan Excel.",
+              "Akurat, Relevan, dan Jelas.",
+              "Pie Chart, Bar Chart, dan Scatter Plot."
+            ],
+            correctAnswer: 1,
+            explanation: "Data Storytelling adalah seni menggabungkan fakta (Data), estetika (Visualisasi), dan interpretasi/konteks (Narasi) untuk menyampaikan pesan yang kuat."
+          },
+          {
+            question: "Mengapa prinsip \"Relevan\" sangat penting dalam Komunikasi Data?",
+            options: [
+              "Agar data mudah diolah dengan Python.",
+              "Untuk memastikan bahwa hanya data penting yang disajikan sesuai konteks, sehingga audiens tidak terbebani oleh informasi yang tidak perlu.",
+              "Untuk mengubah data menjadi database.",
+              "Untuk mendapatkan Lisensi Data Terbuka.",
+              "Untuk membuat grafik interaktif."
+            ],
+            correctAnswer: 1,
+            explanation: "Relevansi menjaga fokus pesan dan mencegah cognitive overload pada audiens."
+          },
+          {
+            question: "Kamu menyajikan data tentang Persentase jenis gawai yang digunakan siswa. Kamu memilih menggunakan Grafik Batang (Bar Chart). Evaluasi kesesuaian grafik tersebut: Apakah Bar Chart merupakan pilihan yang paling efektif untuk mempresentasikan persentase bagian terhadap keseluruhan, dan apa grafik yang lebih tepat?",
+            options: [
+              "Ya, Bar Chart adalah yang paling efektif.",
+              "Tidak, karena Bar Chart hanya untuk menunjukkan tren waktu.",
+              "Ya, karena Bar Chart dapat membandingkan kategori.",
+              "Tidak, Bar Chart baik untuk membandingkan kategori, tetapi Diagram Lingkaran (Pie Chart) lebih efektif karena fungsinya menunjukkan perbandingan bagian terhadap keseluruhan.",
+              "Tidak, Scatter Plot adalah yang paling tepat."
+            ],
+            correctAnswer: 3,
+            explanation: "Pie Chart (atau Donut Chart) adalah visualisasi de facto untuk menunjukkan proporsi bagian terhadap total 100%."
+          },
+          {
+            question: "Kamu adalah seorang presenter yang ingin menjelaskan hasil analisis data kepada tim yang tidak memiliki latar belakang statistik. Dua tindakan prinsip membuat visualisasi efektif yang paling harus Kamu fokuskan untuk menjamin audiens paham maknanya adalah…",
+            options: [
+              "Menggunakan Canva Chart dan Flourish Studio.",
+              "Hanya menggunakan Bar Chart dan Pie Chart.",
+              "Menambahkan judul, label sumbu, dan legenda, dan menghindari dekorasi berlebihan.",
+              "Menggunakan Python dan Power BI.",
+              "Menggunakan warna yang berbeda untuk setiap titik data."
+            ],
+            correctAnswer: 2,
+            explanation: "Kejelasan (Clarity) adalah kunci. Menghindari chartjunk (dekorasi berlebihan) dan menyediakan konteks (label, judul) memastikan audiens memahami apa yang mereka lihat tanpa ambigu."
+          },
+          {
+            question: "Perbedaan utama antara Komunikasi Data dan sekadar menampilkan angka-angka mentah yaitu…",
+            options: [
+              "Menampilkan angka mentah membutuhkan lebih banyak alat.",
+              "Komunikasi Data dilakukan hanya untuk tujuan pribadi.",
+              "Komunikasi Data menyampaikan hasil analisis agar mudah dipahami dan bermakna bagi audiens, dan menjelaskan cerita di balik data.",
+              "Angka mentah harus selalu menggunakan Scatter Plot.",
+              "Komunikasi Data hanya bisa dilakukan di dashboard profesional."
+            ],
+            correctAnswer: 2,
+            explanation: "Komunikasi data adalah interpretasi yang didorong oleh konteks dan tujuan, bukan hanya penyajian data mentah."
+          },
+          {
+            question: "Jika tujuan dari suatu visualisasi adalah menunjukkan perkembangan data kumulatif (misalnya, total penjualan dari waktu ke waktu), jenis grafik manakah yang secara fungsional paling sesuai?",
+            options: [
+              "Grafik Garis (Line Chart).",
+              "Grafik Batang (Bar Chart).",
+              "Diagram Lingkaran (Pie Chart).",
+              "Grafik Area (Area Chart).",
+              "Scatter Plot."
+            ],
+            correctAnswer: 3,
+            explanation: "Grafik Area (dengan area yang terisi di bawah garis) secara visual paling efektif merepresentasikan akumulasi total atau volume dari waktu ke waktu, meskipun Grafik Garis juga dapat menunjukkan tren."
+          }
+        ]
+      },
+      {
+        id: 4,
+        name: "Subtes TP 2.1",
+        questions: [
+          {
+            question: "Dalam struktur data Tree, yang membedakan Root dari Parent dalam hierarki simpul adalah…",
+            options: [
+              "Root memiliki child, sedangkan Parent tidak.",
+              "Root berada di bawah Child, sedangkan Parent berada di atas.",
+              "Root adalah simpul paling atas dan tidak memiliki parent, sedangkan Parent adalah simpul yang memiliki child.",
+              "Root menyimpan data, sedangkan Parent menyimpan pointer.",
+              "Root adalah Leaf, sedangkan Parent adalah Node."
+            ],
+            correctAnswer: 2,
+            explanation: "Root adalah titik awal (induk absolut), sedangkan Parent adalah simpul mana pun yang memiliki satu atau lebih simpul di bawahnya (child)."
+          },
+          {
+            question: "Sebuah Binary Tree direpresentasikan menggunakan Array. Root berada di indeks 1. Jika sebuah Node berada di indeks 7, maka indeks dari Right Child dari Node tersebut, berdasarkan aturan representasi Array yaitu…",
+            options: [
+              "Indeks 36.",
+              "Indeks 87.",
+              "Indeks 15.",
+              "Indeks 14.",
+              "Indeks 16."
+            ],
+            correctAnswer: 2,
+            explanation: "Untuk representasi array berbasis 1, indeks Right Child dari node di indeks i adalah 2i+1. Jadi, 2(7)+1=15."
+          },
+          {
+            question: "Kamu perlu memodelkan jaringan sosial (Media Sosial) di mana setiap pengguna dapat terhubung bebas dengan pengguna lain tanpa hierarki. Struktur data lanjutan manakah yang paling tepat untuk digunakan, dan mengapa Tree dianggap tidak cocok untuk skenario ini?",
+            options: [
+              "Hash Table, karena memiliki akses cepat.",
+              "Graph, karena dapat memodelkan hubungan kompleks atau jaringan antar-objek yang melibatkan koneksi bebas, sedangkan Tree hanya cocok untuk data hierarki.",
+              "Tree, karena setiap pengguna adalah Leaf.",
+              "Array, karena menyimpan data secara berurutan.",
+              "Linked Structure, karena lebih fleksibel."
+            ],
+            correctAnswer: 1,
+            explanation: "Jaringan sosial memiliki koneksi bebas (banyak-ke-banyak), yang tidak dapat direpresentasikan secara unik dalam struktur hierarki Tree."
+          },
+          {
+            question: "Dalam struktur data Hash Table, istilah Collision mengacu pada situasi…",
+            options: [
+              "Ketika Hash Function menghasilkan Key.",
+              "Ketika data disimpan dalam Bucket.",
+              "Ketika terjadi dua key yang berbeda menghasilkan index yang sama.",
+              "Ketika Key memiliki lebih dari satu Value.",
+              "Ketika Array terlalu penuh."
+            ],
+            correctAnswer: 2,
+            explanation: "Hash Function yang berbeda menghasilkan hash code yang sama, yang kemudian dipetakan ke index (bucket) yang sama dalam array Hash Table."
+          },
+          {
+            question: "Dalam navigasi (Google Maps), Graph digunakan untuk memodelkan peta. Node adalah lokasi, dan Edge adalah jalan antar lokasi. Jenis Graph yang paling sesuai untuk memodelkan peta yang mencantumkan jarak atau waktu tempuh antar lokasi adalah…",
+            options: [
+              "Undirected Graph, karena tidak memiliki arah.",
+              "Directed Graph, karena memiliki arah.",
+              "Weighted Graph, karena setiap Edge harus memiliki nilai (bobot) yang merepresentasikan jarak atau waktu tempuh.",
+              "Unweighted Graph, karena tidak memiliki bobot.",
+              "Adjacency List, karena menyimpan daftar tetangga."
+            ],
+            correctAnswer: 2,
+            explanation: "Peta rute memerlukan nilai numerik pada setiap koneksi (Edge) untuk menunjukkan jarak/biaya/waktu, yang disebut bobot (weight)."
+          },
+          {
+            question: "Kamu merancang sistem login dan penyimpanan password yang harus memberikan akses pencarian data yang sangat cepat kepada pengguna. Struktur data yang paling sesuai berdasarkan kelebihannya untuk sistem tersebut adalah…",
+            options: [
+              "Tree; cocok untuk data hierarki.",
+              "Graph; bisa memodelkan hubungan kompleks.",
+              "Hash Table; memberikan akses data yang sangat cepat (O(1)) dan ideal untuk pencarian data.",
+              "Array; mudah diimplementasikan.",
+              "Linked Structure; lebih fleksibel."
+            ],
+            correctAnswer: 2,
+            explanation: "Kecepatan akses Hash Table menjadikannya pilihan ideal untuk operasi pencarian berdasarkan kunci (seperti username)."
+          },
+          {
+            question: "Dalam operasi dasar Tree, urutan penelusuran Preorder Traversal adalah...",
+            options: [
+              "Left → Root → Right.",
+              "Left → Right → Root.",
+              "Root → Left → Right.",
+              "Root → Right → Left.",
+              "Right → Left → Root."
+            ],
+            correctAnswer: 2,
+            explanation: "Preorder: Kunjungi Root simpul saat ini, kemudian ulangi secara rekursif pada sub-Tree kiri, lalu sub-Tree kanan."
+          },
+          {
+            question: "Dalam representasi Adjacency Matrix (Matriks Ketetanggaan) untuk Undirected Graph, sebuah nilai 0 pada sel A[i][j] (baris i, kolom j) menunjukkan…",
+            options: [
+              "Bahwa Node i memiliki Edge berbobot 0.",
+              "Bahwa Node j adalah Root.",
+              "Bahwa Node i dan Node j adalah Leaf.",
+              "Bahwa tidak ada Edge atau tidak terhubung antara Node i dan Node j.",
+              "Bahwa Node i dan Node j terhubung."
+            ],
+            correctAnswer: 3,
+            explanation: "Dalam Matriks Ketetanggaan, nilai 0 secara eksplisit menunjukkan tidak adanya koneksi (Edge) antara dua simpul (Node) tersebut."
+          },
+          {
+            question: "Dalam penanganan Collision pada Hash Table, metode Chaining (menggunakan linked list) dan Open Addressing (mencari indeks kosong terdekat) diperlukan karena…",
+            options: [
+              "Untuk memastikan Hash Function selalu sempurna.",
+              "Untuk memperlambat akses data agar lebih aman.",
+              "Karena Collision dapat menurunkan performa pencarian dan menyebabkan data tertimpa, sehingga mekanisme penanganan diperlukan.",
+              "Karena Hash Table tidak bisa menyimpan data key-value.",
+              "Untuk mengubah struktur Hash Table menjadi Tree."
+            ],
+            correctAnswer: 2,
+            explanation: "Collision memperburuk kinerja Hash Table dari O(1) menjadi O(n), sehingga harus diatasi untuk mempertahankan kecepatan."
+          },
+          {
+            question: "Kamu ditugaskan merancang sebuah aplikasi file explorer yang menampilkan struktur folder dan subfolder di komputer. Struktur data yang paling mendasar yang harus digunakan adalah…",
+            options: [
+              "Graph; untuk memodelkan hubungan kompleks antar file.",
+              "Hash Table; untuk akses data yang sangat cepat.",
+              "Tree; karena Tree adalah struktur hirarkis yang secara alami cocok untuk memodelkan struktur folder komputer.",
+              "Array; karena mudah diimplementasikan.",
+              "Linked Structure; karena pointer sangat fleksibel."
+            ],
+            correctAnswer: 2,
+            explanation: "Struktur folder (Root, Folder, Subfolder) adalah contoh klasik dari hubungan hierarki yang paling baik dimodelkan oleh struktur Tree."
+          },
+          {
+            question: "Dalam konteks Algoritma Path-Finding, apa yang menjadi perbedaan utama dalam strategi penelusuran antara DFS (Depth First Search) dan BFS (Breadth First Search)?",
+            options: [
+              "DFS menjamin jalur terpendek, sedangkan BFS tidak.",
+              "DFS menggunakan antrian (Queue), sedangkan BFS menggunakan tumpukan (Stack).",
+              "DFS mengeksplorasi secara melebar (level-by-level), sedangkan BFS mengeksplorasi sedalam mungkin.",
+              "DFS menjelajahi simpul sedalam mungkin terlebih dahulu (backtrack), sedangkan BFS menjelajahi simpul satu tingkat demi satu tingkat (melebar).",
+              "DFS hanya untuk graf berbobot, sedangkan BFS untuk graf tanpa bobot."
+            ],
+            correctAnswer: 3,
+            explanation: "DFS fokus pada kedalaman (depth), BFS fokus pada lebar (breadth) atau level."
+          },
+          {
+            question: "Kamu memiliki graf berbobot (seperti peta rute) dan ingin menemukan jalur terpendek dari kota A ke kota B. Algoritma Path-Finding manakah yang paling sesuai digunakan untuk tugas ini, dan mengapa BFS kurang efisien dibandingkan algoritma tersebut?",
+            options: [
+              "DFS, karena lebih mudah diimplementasikan.",
+              "Merge Sort, karena efisien untuk data besar.",
+              "Dijkstra's Algorithm, karena mempertimbangkan bobot jarak pada tiap jalur dan menjamin jalur terpendek, sementara BFS hanya menjamin jalur terpendek jika semua bobot jalur sama.",
+              "A*, karena lebih cepat.",
+              "Quick Sort, karena tidak butuh banyak memori."
+            ],
+            correctAnswer: 2,
+            explanation: "Dijkstra dirancang untuk menemukan jalur terpendek dalam graf berbobot non-negatif."
+          },
+          {
+            question: "Dijkstra's Algorithm memiliki kekurangan mendasar berupa 'Tidak bisa digunakan jika ada bobot negatif' karena…",
+            options: [
+              "Bobot negatif dapat menyebabkan loop tak terbatas dalam perhitungan jarak.",
+              "Dijkstra hanya dirancang untuk graf yang luas dan tidak dalam.",
+              "Bobot negatif dapat mengganggu fungsi heuristik.",
+              "Dijkstra bergantung pada proses Divide and Conquer.",
+              "Dijkstra menggunakan kompleksitas waktu O(V+E)."
+            ],
+            correctAnswer: 0,
+            explanation: "Jika ada bobot negatif, Dijkstra bisa terus mengulang lintasan antara dua simpul, menghasilkan nilai jarak yang semakin kecil (negatif tak terhingga), yang melanggar asumsi dasar algoritma."
+          },
+          {
+            question: "Kamu merancang sistem pencarian jalur (seperti GPS) untuk mobil yang bergerak di jalan raya yang memiliki bobot (jarak/waktu). Kamu ingin algoritma bekerja lebih cepat dari Dijkstra dengan menggunakan estimasi jarak ke tujuan. Algoritma yang harus Kamu pilih adalah A* (A-Star). Komponen manakah yang harus Kamu rancang untuk meningkatkan efisiensi A*?",
+            options: [
+              "Rumus Depth First Search.",
+              "Komponen g(n) (jarak dari titik awal ke simpul saat ini).",
+              "Komponen h(n) (estimasi jarak ke tujuan), karena keakuratan heuristik ini sangat menentukan kecepatan dan hasil.",
+              "Komponen f(n) (total jarak).",
+              "Algoritma Bubble Sort."
+            ],
+            correctAnswer: 2,
+            explanation: "A* menggunakan fungsi evaluasi f(n)=g(n)+h(n). h(n) adalah fungsi heuristik (perkiraan) yang memandu pencarian, dan keakuratannya sangat memengaruhi seberapa cepat A* menemukan solusi."
+          },
+          {
+            question: "Diketahui sebuah graf dengan jalur:\nA → B (4)\nA → C (2)\nC → B (1)\nB → D (5)\nC → D (8)\n\nDengan menggunakan pengetahuan dasar Dijkstra (memilih jarak terpendek yang belum dikunjungi), maka jalur terpendek dari A ke B saja adalah���",
+            options: [
+              "Jalur A → C → B dengan total jarak 2 + 1 = 3.",
+              "Jalur A → B dengan total jarak 4.",
+              "Jalur A → D → B dengan total jarak tak hingga.",
+              "Jalur A → C → D dengan total jarak 2 + 8 = 10.",
+              "Jalur A → B dengan total jarak 8."
+            ],
+            correctAnswer: 0,
+            explanation: "Dijkstra akan membandingkan jalur langsung A → B (4) dengan jalur A → C → B (2+1=3). Jalur A → C → B lebih pendek dengan total jarak 3."
+          },
+          {
+            question: "Algoritma pengurutan Merge Sort menggunakan konsep Divide and Conquer. Langkah utama yang dilakukan setelah membagi data menjadi dua bagian kecil dan mengurutkannya secara rekursif adalah…",
+            options: [
+              "Memilih pivot untuk memisahkan data.",
+              "Menggunakan Bubble Sort.",
+              "Kembali ke titik awal (backtrack).",
+              "Menggabungkan dua bagian menjadi satu urutan lengkap.",
+              "Mengubah semua data menjadi nol."
+            ],
+            correctAnswer: 3,
+            explanation: "Divide and Conquer (Bagi dan Kuasai) untuk Merge Sort terdiri dari: 1. Divide (membagi), 2. Conquer (mengurutkan rekursif), 3. Merge (menggabungkan)."
+          },
+          {
+            question: "Kamu perlu memilih algoritma pengurutan untuk dataset yang sangat besar dan menjamin Kompleksitas Waktu Terburuk yang paling baik. Bandingkan Kompleksitas Waktu Terburuk dari Merge Sort dan Quick Sort. Algoritma pengurutan yang paling tepat adalah…",
+            options: [
+              "Quick Sort (O(n²)), karena tidak butuh memori tambahan.",
+              "Bubble Sort (O(n²)), karena mudah diimplementasikan.",
+              "Merge Sort (O(n log n)), karena kompleksitas terburuknya tetap efisien (O(n log n)).",
+              "Quick Sort (O(n log n)), karena lebih cepat secara rata-rata.",
+              "BFS (O(V+E)), karena cocok untuk graf."
+            ],
+            correctAnswer: 2,
+            explanation: "Kompleksitas Terburuk Quick Sort adalah O(n²), sedangkan Merge Sort selalu mempertahankan O(nlogn), menjadikannya pilihan yang lebih aman (terjamin) untuk kinerja terbaik dalam kasus terburuk."
+          },
+          {
+            question: "Quick Sort dikenal memiliki kinerja yang sangat cepat, tetapi juga bisa menjadi sangat lambat (kinerja buruk). Faktor yang menyebabkan kinerja Quick Sort menjadi buruk adalah…",
+            options: [
+              "Jika data sudah terurut secara acak.",
+              "Jika pivot yang dipilih selalu elemen paling tengah.",
+              "Jika data berukuran kecil.",
+              "Jika data sudah hampir terurut.",
+              "Jika menggunakan konsep Divide and Conquer."
+            ],
+            correctAnswer: 3,
+            explanation: "Ketika data sudah terurut (atau terurut terbalik), pemilihan pivot yang buruk (seringkali elemen pertama atau terakhir) akan memecah data menjadi satu bagian besar dan satu bagian kecil, yang mendegradasi kinerja Quick Sort menjadi O(n²)."
+          },
+          {
+            question: "Algoritma BFS (Breadth First Search) memiliki kelebihan 'Menemukan jalur terpendek'. Dalam kondisi apa kelebihan ini berlaku, dan mengapa Dijkstra's Algorithm tetap lebih umum digunakan untuk Path-Finding di peta?",
+            options: [
+              "Ketika graf sangat dalam.",
+              "Kelebihan ini berlaku hanya jika bobot semua jalur (edge) sama, sedangkan Dijkstra dapat menangani graf dengan bobot jarak yang berbeda.",
+              "Ketika Node yang dicari ada di tingkat terdalam.",
+              "Ketika Graf adalah Tree.",
+              "Ketika algoritma menggunakan backtrack"
+            ],
+            correctAnswer: 1,
+            explanation: "BFS menemukan jalur terpendek dalam jumlah Edge (jumlah langkah), bukan jarak berbobot. Peta nyata memiliki bobot jarak/waktu yang berbeda, sehingga memerlukan Dijkstra."
+          },
+          {
+            question: "Kamu diminta merancang prosedur pengurutan untuk dataset yang sangat besar. Kamu ingin menghindari penggunaan memori tambahan (in-place) sebanyak mungkin. Algoritma pengurutan yang paling baik untuk dirancang dalam batasan ini, adalah…",
+            options: [
+              "Merge Sort, karena cepat untuk data besar.",
+              "Quick Sort, karena memiliki kelebihan 'Tidak perlu banyak memori tambahan'.",
+              "Bubble Sort, karena kompleksitas waktunya O(n����).",
+              "Dijkstra's Algorithm, karena menjamin jalur terpendek.",
+              "BFS, karena membutuhkan lebih banyak memori daripada DFS."
+            ],
+            correctAnswer: 1,
+            explanation: "Merge Sort memerlukan memori tambahan (O(n)) untuk operasi penggabungan. Quick Sort dapat dilakukan in-place (di tempat) dengan memori tambahan yang sangat minim (O(logn) untuk rekursi), menjadikannya ideal untuk batasan memori."
+          }
+        ]
+      }
+    ];
+
+    let currentStudent = null;
+    let currentSubtest = 0;
+    let currentAnswers = [];
+    let currentScore = 0;
+    let shuffledQuestions = [];
+    let subtestScores = [];
+    let currentQuestionIndex = 0;
+    
+    // Security tracking
+    let securityLogs = [];
+    let tabSwitchCount = 0;
+    let copyAttempts = 0;
+    let rightClickAttempts = 0;
+    let devToolsAttempts = 0;
+    let isExamStarted = false;
+    let focusLostAt = null;
+
+    // Security Functions
+    function logSecurityEvent(type, description) {
+      const timestamp = new Date().toLocaleTimeString('id-ID');
+      const event = {
+        type,
+        description,
+        timestamp,
+        student: currentStudent ? currentStudent.name : 'Unknown',
+        subtest: subtests[currentSubtest] ? subtests[currentSubtest].name : 'N/A'
+      };
+      securityLogs.push(event);
+      
+      showSecurityNotification(type, description);
+      
+      // Auto-save security log to data SDK if available
+      if (window.dataSdk && currentStudent) {
+        const logData = {
+          student_name: currentStudent.name,
+          event_type: type,
+          description: description,
+          timestamp: new Date().toISOString(),
+          subtest_name: subtests[currentSubtest] ? subtests[currentSubtest].name : 'N/A'
+        };
+      }
+    }
+    
+    function showSecurityNotification(type, description) {
+      const notification = document.createElement('div');
+      notification.className = 'security-log fade-in';
+      notification.innerHTML = `
+        <div style="display: flex; align-items: start; gap: 8px;">
+          <span style="font-size: 18px;">⚠️</span>
+          <div>
+            <div style="font-weight: bold; color: #fbbf24;">PERINGATAN KEAMANAN</div>
+            <div style="font-size: 11px; margin-top: 4px;">${description}</div>
+            <div style="font-size: 10px; color: #9ca3af; margin-top: 2px;">${new Date().toLocaleTimeString('id-ID')}</div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.transform = 'translateX(400px)';
+        notification.style.transition = 'all 0.3s ease';
+        setTimeout(() => notification.remove(), 300);
+      }, 4000);
+    }
+    
+    function showPersistentWarning(message) {
+      // Remove existing warning if any
+      const existing = document.querySelector('.security-warning');
+      if (existing) existing.remove();
+      
+      const warning = document.createElement('div');
+      warning.className = 'security-warning warning-pulse';
+      warning.innerHTML = `
+        <div style="max-width: 1200px; margin: 0 auto;">
+          ⚠️ ${message}
+        </div>
+      `;
+      document.body.appendChild(warning);
+      
+      setTimeout(() => {
+        warning.style.opacity = '0';
+        warning.style.transition = 'opacity 0.5s ease';
+        setTimeout(() => warning.remove(), 500);
+      }, 5000);
+    }
+    
+    function enableSecurityLockdown() {
+      // Disable right-click
+      document.addEventListener('contextmenu', (e) => {
+        if (isExamStarted) {
+          e.preventDefault();
+          rightClickAttempts++;
+          logSecurityEvent('RIGHT_CLICK', `Percobaan klik kanan terdeteksi (Total: ${rightClickAttempts}x)`);
+        }
+      });
+      
+      // Disable copy/paste
+      document.addEventListener('copy', (e) => {
+        if (isExamStarted) {
+          e.preventDefault();
+          copyAttempts++;
+          logSecurityEvent('COPY_ATTEMPT', `Percobaan copy terdeteksi (Total: ${copyAttempts}x)`);
+        }
+      });
+      
+      document.addEventListener('paste', (e) => {
+        if (isExamStarted) {
+          e.preventDefault();
+          logSecurityEvent('PASTE_ATTEMPT', 'Percobaan paste terdeteksi');
+        }
+      });
+      
+      document.addEventListener('cut', (e) => {
+        if (isExamStarted) {
+          e.preventDefault();
+          logSecurityEvent('CUT_ATTEMPT', 'Percobaan cut terdeteksi');
+        }
+      });
+      
+      // Disable keyboard shortcuts
+      document.addEventListener('keydown', (e) => {
+        if (!isExamStarted) return;
+        
+        // Disable F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U
+        if (
+          e.keyCode === 123 || // F12
+          (e.ctrlKey && e.shiftKey && e.keyCode === 73) || // Ctrl+Shift+I
+          (e.ctrlKey && e.shiftKey && e.keyCode === 74) || // Ctrl+Shift+J
+          (e.ctrlKey && e.keyCode === 85) || // Ctrl+U
+          (e.ctrlKey && e.shiftKey && e.keyCode === 67) || // Ctrl+Shift+C
+          (e.metaKey && e.altKey && e.keyCode === 73) || // Cmd+Option+I (Mac)
+          (e.metaKey && e.altKey && e.keyCode === 74) // Cmd+Option+J (Mac)
+        ) {
+          e.preventDefault();
+          devToolsAttempts++;
+          logSecurityEvent('DEVTOOLS_ATTEMPT', `Percobaan membuka Developer Tools (Total: ${devToolsAttempts}x)`);
+          showPersistentWarning('Developer Tools dinonaktifkan selama ujian!');
+        }
+        
+        // Disable Ctrl+C, Ctrl+V, Ctrl+X
+        if (e.ctrlKey && (e.keyCode === 67 || e.keyCode === 86 || e.keyCode === 88)) {
+          e.preventDefault();
+        }
+        
+        // Disable Print Screen
+        if (e.keyCode === 44) {
+          e.preventDefault();
+          logSecurityEvent('SCREENSHOT_ATTEMPT', 'Percobaan screenshot terdeteksi');
+          showPersistentWarning('Screenshot dinonaktifkan selama ujian!');
+        }
+      });
+      
+      // Detect tab switching and focus loss
+      document.addEventListener('visibilitychange', () => {
+        if (!isExamStarted) return;
+        
+        if (document.hidden) {
+          focusLostAt = new Date();
+          tabSwitchCount++;
+          logSecurityEvent('TAB_SWITCH', `Berpindah dari tab ujian (Total: ${tabSwitchCount}x)`);
+          showPersistentWarning('PERINGATAN: Anda meninggalkan halaman ujian! Kembali segera atau ujian akan ditandai!');
+        } else {
+          if (focusLostAt) {
+            const duration = Math.round((new Date() - focusLostAt) / 1000);
+            logSecurityEvent('TAB_RETURN', `Kembali ke tab ujian setelah ${duration} detik`);
+            focusLostAt = null;
+          }
+        }
+      });
+      
+      window.addEventListener('blur', () => {
+        if (!isExamStarted) return;
+        logSecurityEvent('WINDOW_BLUR', 'Jendela kehilangan fokus (Alt+Tab atau minimize)');
+      });
+      
+      window.addEventListener('focus', () => {
+        if (!isExamStarted && focusLostAt) return;
+        if (focusLostAt) {
+          logSecurityEvent('WINDOW_FOCUS', 'Jendela mendapat fokus kembali');
+        }
+      });
+      
+      // Detect devtools opening (dimension change)
+      let devtoolsOpen = false;
+      const threshold = 160;
+      
+      setInterval(() => {
+        if (!isExamStarted) return;
+        
+        const widthThreshold = window.outerWidth - window.innerWidth > threshold;
+        const heightThreshold = window.outerHeight - window.innerHeight > threshold;
+        
+        if (widthThreshold || heightThreshold) {
+          if (!devtoolsOpen) {
+            devtoolsOpen = true;
+            devToolsAttempts++;
+            logSecurityEvent('DEVTOOLS_OPEN', 'Developer Tools terdeteksi terbuka!');
+            showPersistentWarning('PERINGATAN: Developer Tools terdeteksi! Tutup segera atau ujian akan dibatalkan!');
+          }
+        } else {
+          if (devtoolsOpen) {
+            devtoolsOpen = false;
+            logSecurityEvent('DEVTOOLS_CLOSE', 'Developer Tools ditutup');
+          }
+        }
+      }, 1000);
+      
+      // Request fullscreen on exam start
+      const requestFullscreen = () => {
+        const elem = document.documentElement;
+        if (elem.requestFullscreen) {
+          elem.requestFullscreen().catch(() => {
+            logSecurityEvent('FULLSCREEN_DENIED', 'Fullscreen ditolak oleh browser');
+          });
+        }
+      };
+      
+      // Monitor fullscreen exit dengan auto re-enter
+      document.addEventListener('fullscreenchange', () => {
+        if (!isExamStarted) return;
+        
+        if (!document.fullscreenElement) {
+          logSecurityEvent('FULLSCREEN_EXIT', 'Keluar dari mode fullscreen - Otomatis kembali ke fullscreen dalam 0.5 detik');
+          showPersistentWarning('⚠️ PERINGATAN: Keluar dari fullscreen terdeteksi! Sistem akan kembali ke fullscreen otomatis...');
+          
+          // Auto re-enter fullscreen dalam 0.5 detik (500ms)
+          setTimeout(() => {
+            if (isExamStarted && !document.fullscreenElement) {
+              requestFullscreen();
+              logSecurityEvent('FULLSCREEN_AUTO_RESTORE', 'Sistem otomatis mengembalikan mode fullscreen');
+            }
+          }, 500);
+        }
+      });
+      
+      return requestFullscreen;
+    }
+    
+    function shuffleArray(array) {
+      const newArray = [...array];
+      for (let i = newArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+      }
+      return newArray;
+    }
+
+    function shuffleQuestionsAndOptions(subtest) {
+      const shuffledQs = shuffleArray(subtest.questions).map(q => ({
+        ...q,
+        originalOptions: [...q.options],
+        options: shuffleArray(q.options.map((opt, idx) => ({ text: opt, originalIndex: idx }))),
+        correctAnswer: q.correctAnswer
+      }));
+      
+      return shuffledQs.map(q => {
+        const newCorrectIndex = q.options.findIndex(opt => opt.originalIndex === q.correctAnswer);
+        return {
+          ...q,
+          correctAnswer: newCorrectIndex,
+          options: q.options.map(opt => opt.text)
+        };
+      });
+    }
+
+    function initSubtest() {
+      currentAnswers = [];
+      currentScore = 0;
+      currentQuestionIndex = 0;
+      
+      shuffledQuestions = shuffleQuestionsAndOptions(subtests[currentSubtest]);
+      renderExam();
+    }
+
+    function renderExam() {
+      document.getElementById('studentInfo').textContent = `${currentStudent.name} - ${currentStudent.class}`;
+      document.getElementById('subtestTitle').textContent = subtests[currentSubtest].name;
+      document.getElementById('questionProgress').textContent = `${currentQuestionIndex + 1}/${shuffledQuestions.length}`;
+      
+      const progress = ((currentQuestionIndex + 1) / shuffledQuestions.length) * 100;
+      document.getElementById('progressBar').style.width = `${progress}%`;
+      
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = '';
+      
+      const q = shuffledQuestions[currentQuestionIndex];
+      const answered = currentAnswers[currentQuestionIndex] !== undefined;
+      
+      const questionDiv = document.createElement('div');
+      questionDiv.className = 'bg-white rounded-lg shadow-lg p-6 question-card fade-in';
+      
+      questionDiv.innerHTML = `
+        <h3 class="font-bold text-lg mb-4" style="color: ${window.elementSdk?.config?.text_color || defaultConfig.text_color}">
+          ${currentQuestionIndex + 1}. ${q.question}
+        </h3>
+        <div class="space-y-3" id="options-${currentQuestionIndex}">
+          ${q.options.map((opt, optIndex) => {
+            let btnClass = 'option-button w-full text-left px-4 py-3 rounded-lg border-2';
+            let disabled = '';
+            
+            if (answered) {
+              disabled = 'disabled';
+              if (optIndex === currentAnswers[currentQuestionIndex]) {
+                btnClass += ' selected-answer';
+              } else {
+                btnClass += ' border-gray-200 opacity-50';
+              }
+            } else {
+              btnClass += ' border-gray-300 hover:border-indigo-500';
+            }
+            
+            return `
+              <button class="${btnClass}" onclick="selectAnswer(${currentQuestionIndex}, ${optIndex})" ${disabled}>
+                ${String.fromCharCode(65 + optIndex)}. ${opt}
+              </button>
+            `;
+          }).join('')}
+        </div>
+        ${answered ? `
+          <div class="mt-6 p-4 rounded-lg bg-blue-50 border-l-4 border-blue-500">
+            <h4 class="font-bold mb-2 text-blue-800">💡 Pembahasan:</h4>
+            <p class="text-gray-700">${q.explanation}</p>
+          </div>
+        ` : ''}
+      `;
+      
+      container.appendChild(questionDiv);
+      renderActionButtons();
+    }
+
+    function selectAnswer(qIndex, optIndex) {
+      currentAnswers[qIndex] = optIndex;
+      
+      if (optIndex === shuffledQuestions[qIndex].correctAnswer) {
+        currentScore += Math.round(100 / shuffledQuestions.length);
+      }
+      
+      renderExam();
+      
+      // Auto advance after 5 seconds if not the last question
+      const isLastQuestion = currentQuestionIndex === shuffledQuestions.length - 1;
+      if (!isLastQuestion) {
+        setTimeout(() => {
+          currentQuestionIndex++;
+          renderExam();
+        }, 5000);
+      }
+    }
+
+    function renderActionButtons() {
+      const container = document.getElementById('actionButtons');
+      const answered = currentAnswers[currentQuestionIndex] !== undefined;
+      const isLastQuestion = currentQuestionIndex === shuffledQuestions.length - 1;
+      const allAnswered = currentAnswers.length === shuffledQuestions.length;
+      
+      container.innerHTML = '';
+      
+      // Hanya tampilkan tombol setelah pembahasan menghilang (soal terakhir)
+      if (answered && isLastQuestion && allAnswered) {
+        const passed = currentScore >= 82;
+        const isLastSubtest = currentSubtest === subtests.length - 1;
+        
+        // Tampilkan skor setelah 5 detik (setelah pembahasan menghilang)
+        setTimeout(() => {
+          const scoreInfo = document.createElement('div');
+          scoreInfo.className = 'w-full text-center mt-4 fade-in';
+          scoreInfo.innerHTML = `
+            <p class="text-lg font-semibold" style="color: ${passed ? (window.elementSdk?.config?.accent_color || defaultConfig.accent_color) : '#ef4444'}">
+              ${passed ? '✓ ' : '✗ '}Skor: ${currentScore}/100
+            </p>
+            <p class="text-sm" style="color: ${window.elementSdk?.config?.text_color || defaultConfig.text_color}">
+              ${window.elementSdk?.config?.passing_score_text || defaultConfig.passing_score_text}
+            </p>
+          `;
+          container.appendChild(scoreInfo);
+          
+          // Tampilkan tombol aksi setelah skor
+          if (!passed) {
+            const retryBtn = document.createElement('button');
+            retryBtn.className = 'px-8 py-3 rounded-lg font-semibold text-white transition mt-4';
+            retryBtn.style.backgroundColor = window.elementSdk?.config?.button_color || defaultConfig.button_color;
+            retryBtn.textContent = 'Kerjakan Ulang Subtes';
+            retryBtn.onclick = () => {
+              initSubtest();
+            };
+            container.appendChild(retryBtn);
+          } else {
+            subtestScores[currentSubtest] = currentScore;
+            
+            if (isLastSubtest) {
+              // Otomatis tampilkan hasil akhir setelah 2 detik
+              setTimeout(() => {
+                showResults();
+              }, 2000);
+            } else {
+              const nextBtn = document.createElement('button');
+              nextBtn.className = 'px-8 py-3 rounded-lg font-semibold text-white transition mt-4';
+              nextBtn.style.backgroundColor = window.elementSdk?.config?.button_color || defaultConfig.button_color;
+              nextBtn.textContent = 'Lanjut ke Subtes Berikutnya';
+              nextBtn.onclick = () => {
+                currentSubtest++;
+                initSubtest();
+              };
+              container.appendChild(nextBtn);
+            }
+          }
+        }, 5000);
+      }
+    }
+
+    async function showResults() {
+      // Deactivate security lockdown
+      isExamStarted = false;
+      logSecurityEvent('EXAM_END', `Ujian selesai. Total pelanggaran: Tab Switch=${tabSwitchCount}, Copy=${copyAttempts}, Right Click=${rightClickAttempts}, DevTools=${devToolsAttempts}`);
+      
+      // Exit fullscreen
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+      }
+      
+      document.getElementById('examScreen').classList.add('hidden');
+      document.getElementById('resultsScreen').classList.remove('hidden');
+      
+      const container = document.getElementById('resultsContainer');
+      
+      // Security summary for display
+      const securitySummary = `
+        <div class="mb-6 p-4 rounded-lg" style="background-color: ${tabSwitchCount > 5 || copyAttempts > 3 || devToolsAttempts > 2 ? '#fef2f2' : '#f0fdf4'}; border-left: 4px solid ${tabSwitchCount > 5 || copyAttempts > 3 || devToolsAttempts > 2 ? '#dc2626' : '#10b981'}">
+          <h3 class="font-bold mb-2" style="color: ${tabSwitchCount > 5 || copyAttempts > 3 || devToolsAttempts > 2 ? '#dc2626' : '#10b981'}">
+            ${tabSwitchCount > 5 || copyAttempts > 3 || devToolsAttempts > 2 ? '⚠️ Ringkasan Aktivitas Ujian' : '✅ Ringkasan Aktivitas Ujian'}
+          </h3>
+          <div class="text-sm space-y-1" style="color: ${window.elementSdk?.config?.text_color || defaultConfig.text_color}">
+            <div>• Perpindahan Tab: <strong>${tabSwitchCount}x</strong></div>
+            <div>• Percobaan Copy: <strong>${copyAttempts}x</strong></div>
+            <div>• Percobaan Klik Kanan: <strong>${rightClickAttempts}x</strong></div>
+            <div>• Percobaan Developer Tools: <strong>${devToolsAttempts}x</strong></div>
+            <div class="mt-2 text-xs" style="color: #6b7280;">
+              ${tabSwitchCount > 5 || copyAttempts > 3 || devToolsAttempts > 2 
+                ? '⚠️ Aktivitas mencurigakan terdeteksi. Data telah dicatat untuk review pengawas.' 
+                : '✅ Tidak ada aktivitas mencurigakan terdeteksi.'}
+            </div>
+          </div>
+        </div>
+      `;
+      
+      container.innerHTML = `
+        <div class="text-center mb-6">
+          <p class="text-xl mb-2" style="color: ${window.elementSdk?.config?.text_color || defaultConfig.text_color}">
+            <strong>${currentStudent.name}</strong> - ${currentStudent.class}
+          </p>
+        </div>
+        ${securitySummary}
+        ${subtests.map((subtest, idx) => `
+          <div class="p-4 rounded-lg mb-4" style="background-color: ${window.elementSdk?.config?.surface_color || defaultConfig.surface_color}; border-left: 4px solid ${window.elementSdk?.config?.button_color || defaultConfig.button_color}">
+            <div class="flex justify-between items-center">
+              <span class="font-semibold" style="color: ${window.elementSdk?.config?.text_color || defaultConfig.text_color}">${subtest.name}</span>
+              <span class="text-2xl font-bold" style="color: ${window.elementSdk?.config?.button_color || defaultConfig.button_color}">${subtestScores[idx] || 0}</span>
+            </div>
+          </div>
+        `).join('')}
+        <div class="text-center mt-6 space-x-4">
+          <button id="viewAnswersBtn" class="px-8 py-3 rounded-lg font-semibold text-white transition" style="background-color: ${window.elementSdk?.config?.button_color || defaultConfig.button_color}">
+            📝 Lihat Semua Jawaban & Pembahasan
+          </button>
+          <button id="downloadResultsBtn" class="px-8 py-3 rounded-lg font-semibold text-white transition" style="background-color: ${window.elementSdk?.config?.accent_color || defaultConfig.accent_color}">
+            📥 Download Hasil (HTML)
+          </button>
+          <button id="viewSecurityLogBtn" class="px-8 py-3 rounded-lg font-semibold text-white transition" style="background-color: #6b7280">
+            🔒 Lihat Log Keamanan
+          </button>
+        </div>
+      `;
+      
+      // Setup event listener untuk tombol lihat jawaban
+      setTimeout(() => {
+        const viewAnswersBtn = document.getElementById('viewAnswersBtn');
+        if (viewAnswersBtn) {
+          viewAnswersBtn.onclick = showAllAnswers;
+        }
+        
+        const downloadBtn = document.getElementById('downloadResultsBtn');
+        if (downloadBtn) {
+          downloadBtn.onclick = downloadResults;
+        }
+        
+        const securityLogBtn = document.getElementById('viewSecurityLogBtn');
+        if (securityLogBtn) {
+          securityLogBtn.onclick = showSecurityLog;
+        }
+      }, 100);
+      
+      const studentData = {
+        student_name: currentStudent.name,
+        class_name: currentStudent.class,
+        current_subtest: currentSubtest,
+        subtest_scores: JSON.stringify(subtestScores),
+        completed: true,
+        timestamp: new Date().toISOString()
+      };
+      
+      // Coba simpan ke Canva Sheet
+      const result = await window.dataSdk.create(studentData);
+      
+      if (!result.isOk) {
+        // Jika gagal, simpan ke localStorage browser sebagai cadangan
+        console.error('Gagal menyimpan ke Canva Sheet, menyimpan ke localStorage');
+        
+        try {
+          // Ambil data yang sudah ada di localStorage
+          const existingData = localStorage.getItem('exam_results_backup');
+          const backupData = existingData ? JSON.parse(existingData) : [];
+          
+          // Tambahkan data baru
+          backupData.push(studentData);
+          
+          // Simpan kembali ke localStorage
+          localStorage.setItem('exam_results_backup', JSON.stringify(backupData));
+          
+          // Tampilkan notifikasi
+          const notification = document.createElement('div');
+          notification.className = 'fixed top-4 right-4 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 rounded shadow-lg z-50';
+          notification.innerHTML = '<p><strong>⚠️ Perhatian:</strong> Data disimpan di browser Anda karena koneksi bermasalah.</p>';
+          document.body.appendChild(notification);
+          setTimeout(() => notification.remove(), 5000);
+        } catch (storageError) {
+          console.error('Gagal menyimpan ke localStorage:', storageError);
+          
+          // Tampilkan pesan error
+          const errorNotif = document.createElement('div');
+          errorNotif.className = 'fixed top-4 right-4 bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded shadow-lg z-50';
+          errorNotif.innerHTML = '<p><strong>❌ Error:</strong> Gagal menyimpan data. Silakan screenshot hasil Anda.</p>';
+          document.body.appendChild(errorNotif);
+        }
+      } else {
+        // Berhasil simpan ke Canva Sheet
+        const successNotif = document.createElement('div');
+        successNotif.className = 'fixed top-4 right-4 bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded shadow-lg z-50';
+        successNotif.innerHTML = '<p><strong>✅ Berhasil:</strong> Data ujian Anda telah tersimpan.</p>';
+        document.body.appendChild(successNotif);
+        setTimeout(() => successNotif.remove(), 3000);
+      }
+    }
+
+    document.getElementById('submitBtn').addEventListener('click', () => {
+      const name = document.getElementById('studentName').value.trim();
+      const className = document.getElementById('studentClass').value;
+      
+      if (!name) {
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'mt-4 p-3 bg-red-100 text-red-700 rounded-lg text-center';
+        errorDiv.textContent = 'Mohon masukkan nama lengkap';
+        document.getElementById('loginScreen').appendChild(errorDiv);
+        setTimeout(() => errorDiv.remove(), 3000);
+        return;
+      }
+      
+      currentStudent = { name, class: className };
+      
+      // Show confirmation screen
+      document.getElementById('confirmName').textContent = name;
+      document.getElementById('confirmClass').textContent = className;
+      
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('confirmationScreen').classList.remove('hidden');
+    });
+
+    document.getElementById('backToLoginBtn').addEventListener('click', () => {
+      document.getElementById('confirmationScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    });
+
+    document.getElementById('startExamBtn').addEventListener('click', () => {
+      subtestScores = [];
+      currentSubtest = 0;
+      
+      // Activate security lockdown
+      isExamStarted = true;
+      const requestFullscreen = enableSecurityLockdown();
+      
+      // Log exam start
+      logSecurityEvent('EXAM_START', `Ujian dimulai oleh ${currentStudent.name}`);
+      
+      document.getElementById('confirmationScreen').classList.add('hidden');
+      document.getElementById('examScreen').classList.remove('hidden');
+      
+      // Request fullscreen
+      requestFullscreen();
+      
+      initSubtest();
+    });
+
+    const dataHandler = {
+      onDataChanged(data) {
+        // Data stored, no UI updates needed here
+      }
+    };
+
+    async function onConfigChange(config) {
+      const appTitleEl = document.getElementById('appTitle');
+      const schoolNameEl = document.getElementById('schoolName');
+      
+      if (appTitleEl) {
+        appTitleEl.textContent = config.app_title || defaultConfig.app_title;
+        appTitleEl.style.color = config.button_color || defaultConfig.button_color;
+        appTitleEl.style.fontFamily = `${config.font_family || defaultConfig.font_family}, system-ui, sans-serif`;
+        appTitleEl.style.fontSize = `${(config.font_size || defaultConfig.font_size) * 1.875}px`;
+      }
+      
+      if (schoolNameEl) {
+        schoolNameEl.textContent = config.school_name || defaultConfig.school_name;
+        schoolNameEl.style.color = config.text_color || defaultConfig.text_color;
+        schoolNameEl.style.fontFamily = `${config.font_family || defaultConfig.font_family}, system-ui, sans-serif`;
+        schoolNameEl.style.fontSize = `${config.font_size || defaultConfig.font_size}px`;
+      }
+      
+      document.body.style.fontFamily = `${config.font_family || defaultConfig.font_family}, system-ui, sans-serif`;
+      
+      if (document.getElementById('examScreen').classList.contains('hidden') === false) {
+        renderExam();
+      }
+    }
+
+    async function initializeSdk() {
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize data SDK');
+        }
+      }
+      
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.primary_color || defaultConfig.primary_color,
+                set: (value) => {
+                  config.primary_color = value;
+                  window.elementSdk.setConfig({ primary_color: value });
+                }
+              },
+              {
+                get: () => config.surface_color || defaultConfig.surface_color,
+                set: (value) => {
+                  config.surface_color = value;
+                  window.elementSdk.setConfig({ surface_color: value });
+                }
+              },
+              {
+                get: () => config.text_color || defaultConfig.text_color,
+                set: (value) => {
+                  config.text_color = value;
+                  window.elementSdk.setConfig({ text_color: value });
+                }
+              },
+              {
+                get: () => config.button_color || defaultConfig.button_color,
+                set: (value) => {
+                  config.button_color = value;
+                  window.elementSdk.setConfig({ button_color: value });
+                }
+              },
+              {
+                get: () => config.accent_color || defaultConfig.accent_color,
+                set: (value) => {
+                  config.accent_color = value;
+                  window.elementSdk.setConfig({ accent_color: value });
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => config.font_family || defaultConfig.font_family,
+              set: (value) => {
+                config.font_family = value;
+                window.elementSdk.setConfig({ font_family: value });
+              }
+            },
+            fontSizeable: {
+              get: () => config.font_size || defaultConfig.font_size,
+              set: (value) => {
+                config.font_size = value;
+                window.elementSdk.setConfig({ font_size: value });
+              }
+            }
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ["app_title", config.app_title || defaultConfig.app_title],
+            ["school_name", config.school_name || defaultConfig.school_name],
+            ["subject_name", config.subject_name || defaultConfig.subject_name],
+            ["passing_score_text", config.passing_score_text || defaultConfig.passing_score_text]
+          ])
+        });
+      }
+    }
+
+    function downloadResults() {
+      const htmlContent = generateResultsHTML();
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${currentStudent.name}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      
+      // Tampilkan notifikasi
+      const notification = document.createElement('div');
+      notification.className = 'fixed top-4 right-4 bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded shadow-lg z-50';
+      notification.innerHTML = '<p><strong>✅ Berhasil:</strong> File hasil ujian telah didownload.</p>';
+      document.body.appendChild(notification);
+      setTimeout(() => notification.remove(), 3000);
+    }
+    
+    function generateResultsHTML() {
+      const config = window.elementSdk?.config || defaultConfig;
+      
+      let allQuestionsHTML = '';
+      let globalIdx = 1;
+      
+      subtests.forEach((subtest, subtestIdx) => {
+        if (subtestIdx <= currentSubtest) {
+          subtest.questions.forEach((q, qIdx) => {
+            allQuestionsHTML += `
+              <div style="border: 2px solid ${config.button_color}; border-radius: 8px; padding: 24px; margin-bottom: 24px;">
+                <div style="margin-bottom: 12px;">
+                  <span style="display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 14px; font-weight: 600; background-color: ${config.button_color}20; color: ${config.button_color};">
+                    ${subtest.name}
+                  </span>
+                </div>
+                <h3 style="font-weight: bold; font-size: 18px; margin-bottom: 16px; color: ${config.text_color};">
+                  ${globalIdx}. ${q.question}
+                </h3>
+                <div style="margin-bottom: 16px;">
+                  ${q.options.map((opt, optIdx) => {
+                    const isCorrect = optIdx === q.correctAnswer;
+                    return `
+                      <div style="padding: 12px 16px; margin-bottom: 8px; border-radius: 8px; border: 2px solid ${isCorrect ? config.accent_color : '#d1d5db'}; ${isCorrect ? `background-color: ${config.accent_color}20; font-weight: 600; color: ${config.accent_color};` : `color: ${config.text_color};`}">
+                        ${String.fromCharCode(65 + optIdx)}. ${opt} ${isCorrect ? '✓ (Jawaban Benar)' : ''}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+                <div style="padding: 16px; border-radius: 8px; background-color: ${config.surface_color}; border-left: 4px solid ${config.button_color};">
+                  <h4 style="font-weight: bold; margin-bottom: 8px; color: ${config.button_color};">💡 Pembahasan:</h4>
+                  <p style="color: ${config.text_color};">${q.explanation}</p>
+                </div>
+              </div>
+            `;
+            globalIdx++;
+          });
+        }
+      });
+      
+      return `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hasil Ujian - ${currentStudent.name}</title>
+  <style>
+    body {
+      font-family: ${config.font_family}, system-ui, sans-serif;
+      font-size: ${config.font_size}px;
+      background: linear-gradient(to bottom right, #eff6ff, #e0e7ff);
+      padding: 24px;
+      margin: 0;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      padding: 40px;
+    }
+    h1 {
+      color: ${config.button_color};
+      font-size: ${config.font_size * 2}px;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .student-info {
+      text-align: center;
+      color: ${config.text_color};
+      font-size: ${config.font_size * 1.25}px;
+      margin-bottom: 32px;
+    }
+    .scores {
+      margin-bottom: 32px;
+    }
+    .score-item {
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      background-color: ${config.surface_color};
+      border-left: 4px solid ${config.button_color};
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .score-label {
+      font-weight: 600;
+      color: ${config.text_color};
+    }
+    .score-value {
+      font-size: ${config.font_size * 2}px;
+      font-weight: bold;
+      color: ${config.button_color};
+    }
+    h2 {
+      color: ${config.button_color};
+      font-size: ${config.font_size * 1.5}px;
+      margin-top: 40px;
+      margin-bottom: 24px;
+      border-bottom: 2px solid ${config.button_color};
+      padding-bottom: 8px;
+    }
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+      }
+      .container {
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎉 Hasil Ujian ${config.subject_name}</h1>
+    <div class="student-info">
+      <strong>${currentStudent.name}</strong> - ${currentStudent.class}<br>
+      ${config.school_name}
+    </div>
+    
+    <div class="scores">
+      <h2>📊 Rangkuman Skor</h2>
+      ${subtests.map((subtest, idx) => {
+        if (idx <= currentSubtest) {
+          return `
+            <div class="score-item">
+              <span class="score-label">${subtest.name}</span>
+              <span class="score-value">${subtestScores[idx] || 0}/100</span>
+            </div>
+          `;
+        }
+        return '';
+      }).join('')}
+    </div>
+    
+    <h2>📝 Semua Soal & Pembahasan</h2>
+    ${allQuestionsHTML}
+    
+    <div style="text-align: center; margin-top: 40px; padding-top: 24px; border-top: 2px solid #e5e7eb; color: ${config.text_color}; font-size: ${config.font_size * 0.875}px;">
+      <p>Dokumen ini dihasilkan secara otomatis oleh Sistem Ujian ${config.app_name}</p>
+      <p>Tanggal: ${new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+    </div>
+  </div>
+</body>
+</html>`;
+    }
+    
+    function showSecurityLog() {
+      const modal = document.createElement('div');
+      modal.className = 'fixed inset-0 z-50 flex items-center justify-center';
+      modal.style.backgroundColor = 'rgba(0,0,0,0.7)';
+      
+      modal.innerHTML = `
+        <div class="bg-white rounded-lg shadow-2xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-hidden flex flex-col">
+          <div class="p-6 border-b flex justify-between items-center" style="background-color: ${window.elementSdk?.config?.button_color || defaultConfig.button_color}">
+            <h2 class="text-2xl font-bold text-white">🔒 Log Keamanan Ujian</h2>
+            <button id="closeSecurityLogBtn" class="text-white hover:text-gray-200 text-3xl font-bold">&times;</button>
+          </div>
+          <div class="p-6 overflow-y-auto flex-1">
+            <div class="mb-4 p-4 rounded-lg" style="background-color: #f3f4f6">
+              <div class="grid grid-cols-2 gap-4 text-sm">
+                <div><strong>Nama:</strong> ${currentStudent.name}</div>
+                <div><strong>Kelas:</strong> ${currentStudent.class}</div>
+                <div><strong>Total Peristiwa:</strong> ${securityLogs.length}</div>
+                <div><strong>Status:</strong> ${tabSwitchCount > 5 || copyAttempts > 3 || devToolsAttempts > 2 ? '<span style="color: #dc2626">⚠️ Perlu Review</span>' : '<span style="color: #10b981">✅ Normal</span>'}</div>
+              </div>
+            </div>
+            
+            <div class="space-y-2">
+              ${securityLogs.length === 0 ? '<p class="text-center text-gray-500 py-8">Tidak ada log keamanan.</p>' : ''}
+              ${securityLogs.map(log => {
+                let bgColor = '#f3f4f6';
+                let borderColor = '#d1d5db';
+                let icon = 'ℹ️';
+                
+                if (log.type.includes('ATTEMPT') || log.type.includes('SWITCH') || log.type.includes('OPEN')) {
+                  bgColor = '#fef2f2';
+                  borderColor = '#dc2626';
+                  icon = '⚠️';
+                } else if (log.type.includes('START') || log.type.includes('END')) {
+                  bgColor = '#f0fdf4';
+                  borderColor = '#10b981';
+                  icon = '✅';
+                }
+                
+                return `
+                  <div class="p-3 rounded border-l-4" style="background-color: ${bgColor}; border-color: ${borderColor}">
+                    <div class="flex items-start gap-3">
+                      <span class="text-xl">${icon}</span>
+                      <div class="flex-1">
+                        <div class="flex justify-between items-start">
+                          <div>
+                            <span class="font-semibold text-sm">${log.type}</span>
+                            <p class="text-sm mt-1" style="color: ${window.elementSdk?.config?.text_color || defaultConfig.text_color}">${log.description}</p>
+                          </div>
+                          <span class="text-xs text-gray-500">${log.timestamp}</span>
+                        </div>
+                        <div class="text-xs text-gray-500 mt-1">${log.subtest}</div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+          <div class="p-4 border-t bg-gray-50 text-center">
+            <button id="downloadSecurityLogBtn" class="px-6 py-2 rounded-lg font-semibold text-white transition" style="background-color: ${window.elementSdk?.config?.accent_color || defaultConfig.accent_color}">
+              📥 Download Log (JSON)
+            </button>
+          </div>
+        </div>
+      `;
+      
+      document.body.appendChild(modal);
+      
+      document.getElementById('closeSecurityLogBtn').onclick = () => modal.remove();
+      modal.onclick = (e) => {
+        if (e.target === modal) modal.remove();
+      };
+      
+      document.getElementById('downloadSecurityLogBtn').onclick = () => {
+        const logData = {
+          student: currentStudent,
+          exam_summary: {
+            total_events: securityLogs.length,
+            tab_switches: tabSwitchCount,
+            copy_attempts: copyAttempts,
+            right_click_attempts: rightClickAttempts,
+            devtools_attempts: devToolsAttempts,
+            status: tabSwitchCount > 5 || copyAttempts > 3 || devToolsAttempts > 2 ? 'NEEDS_REVIEW' : 'NORMAL'
+          },
+          events: securityLogs,
+          scores: subtestScores
+        };
+        
+        const blob = new Blob([JSON.stringify(logData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `security_log_${currentStudent.name}_${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        const notification = document.createElement('div');
+        notification.className = 'fixed top-4 right-4 bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded shadow-lg z-50';
+        notification.innerHTML = '<p><strong>✅ Berhasil:</strong> Log keamanan telah didownload.</p>';
+        document.body.appendChild(notification);
+        setTimeout(() => notification.remove(), 3000);
+      };
+    }
+    
+    function showAllAnswers() {
+      document.getElementById('resultsScreen').classList.add('hidden');
+      document.getElementById('answersScreen').classList.remove('hidden');
+      
+      const container = document.getElementById('answersContainer');
+      container.innerHTML = '';
+      
+      // Kelompokkan per subtes
+      let allSubtestQuestions = [];
+      subtests.forEach((subtest, subtestIdx) => {
+        if (subtestIdx <= currentSubtest) {
+          subtest.questions.forEach((q, qIdx) => {
+            allSubtestQuestions.push({
+              subtestName: subtest.name,
+              subtestIdx: subtestIdx,
+              questionIdx: qIdx,
+              question: q
+            });
+          });
+        }
+      });
+      
+      // Render semua soal dengan jawaban
+      allSubtestQuestions.forEach((item, globalIdx) => {
+        const questionDiv = document.createElement('div');
+        questionDiv.className = 'border-2 rounded-lg p-6';
+        questionDiv.style.borderColor = window.elementSdk?.config?.button_color || defaultConfig.button_color;
+        
+        const q = item.question;
+        
+        questionDiv.innerHTML = `
+          <div class="mb-2">
+            <span class="inline-block px-3 py-1 rounded-full text-sm font-semibold mb-2" style="background-color: ${window.elementSdk?.config?.button_color || defaultConfig.button_color}20; color: ${window.elementSdk?.config?.button_color || defaultConfig.button_color}">
+              ${item.subtestName}
+            </span>
+          </div>
+          <h3 class="font-bold text-lg mb-4" style="color: ${window.elementSdk?.config?.text_color || defaultConfig.text_color}">
+            ${globalIdx + 1}. ${q.question}
+          </h3>
+          <div class="space-y-2 mb-4">
+            ${q.options.map((opt, optIdx) => {
+              const isCorrect = optIdx === q.correctAnswer;
+              let optionClass = 'px-4 py-2 rounded-lg border-2';
+              let optionStyle = '';
+              
+              if (isCorrect) {
+                optionClass += ' font-semibold';
+                optionStyle = `background-color: ${window.elementSdk?.config?.accent_color || defaultConfig.accent_color}20; border-color: ${window.elementSdk?.config?.accent_color || defaultConfig.accent_color}; color: ${window.elementSdk?.config?.accent_color || defaultConfig.accent_color}`;
+              } else {
+                optionClass += ' border-gray-300';
+                optionStyle = `color: ${window.elementSdk?.config?.text_color || defaultConfig.text_color}`;
+              }
+              
+              return `
+                <div class="${optionClass}" style="${optionStyle}">
+                  ${String.fromCharCode(65 + optIdx)}. ${opt} ${isCorrect ? '✓ (Jawaban Benar)' : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="p-4 rounded-lg" style="background-color: ${window.elementSdk?.config?.surface_color || defaultConfig.surface_color}; border-left: 4px solid ${window.elementSdk?.config?.button_color || defaultConfig.button_color}">
+            <h4 class="font-bold mb-2" style="color: ${window.elementSdk?.config?.button_color || defaultConfig.button_color}">💡 Pembahasan:</h4>
+            <p style="color: ${window.elementSdk?.config?.text_color || defaultConfig.text_color}">${q.explanation}</p>
+          </div>
+        `;
+        
+        container.appendChild(questionDiv);
+      });
+      
+      // Setup tombol kembali
+      const backBtn = document.getElementById('backToResultsBtn');
+      if (backBtn) {
+        backBtn.onclick = () => {
+          document.getElementById('answersScreen').classList.add('hidden');
+          document.getElementById('resultsScreen').classList.remove('hidden');
+        };
+      }
+    }
+
+    window.selectAnswer = selectAnswer;
+    
+    initializeSdk();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a117723e742c50c',t:'MTc2MzU3Mzc0MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
